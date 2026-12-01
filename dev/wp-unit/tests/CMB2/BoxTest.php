@@ -8,10 +8,13 @@ use Lipe\Lib\CMB2\Box\BoxType;
 use Lipe\Lib\CMB2\Field\Type;
 use Lipe\Lib\Meta\Registered;
 use Lipe\Lib\Settings\Settings_Trait;
+use Lipe\Lib\Theme\Admin_Icons;
+use Lipe\Lib\Theme\Dashicons;
 use mocks\Comment_Mock;
 use mocks\Post_Mock;
 use mocks\Term_Mock;
 use mocks\User_Mock;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresMethod;
 
 /**
@@ -323,5 +326,38 @@ class BoxTest extends \WP_UnitTestCase {
 
 		$output = cmb2_get_metabox_form( $setting->get_cmb2_box(), args: [ 'object_type' => BoxType::OPTIONS->value ] );
 		$this->assertStringContainsString( '<p>After form settings callback executed.</p>', $output );
+	}
+
+
+	#[DataProvider( 'providerOptionsPageIcons' )]
+	public function test_options_page_icon( string|Dashicons|Admin_Icons $icon, string $expected, string $message ): void {
+		$box = new Options_Page( 'icon-page', null );
+		$box->icon( $icon );
+
+		$this->assertSame( $expected, $box->icon_url, $message );
+	}
+
+
+	/**
+	 * @return array<string, array{icon: string|Dashicons|Admin_Icons, expected: string, message: string}>
+	 */
+	public static function providerOptionsPageIcons(): array {
+		return [
+			'String'      => [
+				'icon'     => 'dashicons-heart',
+				'expected' => 'dashicons-heart',
+				'message'  => 'String icon should pass through unchanged.',
+			],
+			'Dashicons'   => [
+				'icon'     => Dashicons::MEGAPHONE,
+				'expected' => 'dashicons-megaphone',
+				'message'  => 'Dashicons enum should resolve to its class name.',
+			],
+			'Admin Icons' => [
+				'icon'     => Admin_Icons::PIN,
+				'expected' => 'core-admin/pin',
+				'message'  => 'Admin_Icons enum should resolve to its registered icon name.',
+			],
+		];
 	}
 }

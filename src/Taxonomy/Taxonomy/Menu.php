@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Lipe\Lib\Taxonomy\Taxonomy;
 
 use Lipe\Lib\Taxonomy\Taxonomy;
+use Lipe\Lib\Theme\Admin_Icons;
 use Lipe\Lib\Theme\Dashicons;
 
 /**
@@ -65,11 +66,12 @@ class Menu {
 	/**
 	 * Add the taxonomy to the admin menu as a parent menu.
 	 *
-	 * @param string|Dashicons $icon     - The icon to use for the menu.
-	 *                                   URL, SVG, 'none' or Dashicons class.
-	 * @param int|null         $position - The position in the menu to place this taxonomy.
+	 * @param string|Dashicons|Admin_Icons $icon     - The icon to use for the menu.
+	 *                                               URL, SVG, 'none', Dashicons class, or
+	 *                                               Admin_Icons enum (WP 7.2+).
+	 * @param int|null                     $position - The position in the menu to place this taxonomy.
 	 */
-	public function parent_menu( string|Dashicons $icon = 'dashicons-category', ?int $position = null ): void {
+	public function parent_menu( string|Dashicons|Admin_Icons $icon = 'dashicons-category', ?int $position = null ): void {
 		$this->taxonomy->register_args->show_in_menu = false;
 
 		add_action( 'admin_menu', function() use ( $icon, $position ) {
@@ -79,7 +81,7 @@ class Menu {
 				$this->get_menu_name(),
 				$this->get_capability(),
 				$parent_menu,
-				icon_url: $icon instanceof Dashicons ? $icon->value : $icon,
+				icon_url: \is_string( $icon ) ? $icon : $icon->value,
 				position: $position
 			);
 			$this->add_parent_file_filter( $parent_menu );

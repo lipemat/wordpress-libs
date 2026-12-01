@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Lipe\Lib\Post_Type;
 
+use Lipe\Lib\Theme\Admin_Icons;
 use Lipe\Lib\Theme\Dashicons;
 use Lipe\Lib\Traits\Memoize;
 use Lipe\Lib\Util\Strings;
@@ -605,14 +606,15 @@ class Post_Type {
 	/**
 	 * Show or hide this post type in the menu.
 	 *
-	 * @param Dashicons|string $icon             - Base64 encoded SVG, URL, 'none' or Dashicon enum.
-	 * @param ?string          $parent_menu      - Parent menu item. Use existing top level menu like 'tools.php' or
-	 *                                           'edit.php?post_type=page'.
-	 * @param int              $position         - Position in the menu.
+	 * @param Dashicons|Admin_Icons|string $icon         - Base64 encoded SVG, URL, 'none', Dashicon enum,
+	 *                                                   or Admin_Icons enum (WP 7.2+).
+	 * @param ?string                      $parent_menu  - Parent menu item. Use existing top level menu like
+	 *                                                   'tools.php' or 'edit.php?post_type=page'.
+	 * @param int                          $position     - Position in the menu.
 	 *
 	 * @return void
 	 */
-	public function show_in_menu( Dashicons|string $icon = '', ?string $parent_menu = null, int $position = 5 ): void {
+	public function show_in_menu( Dashicons|Admin_Icons|string $icon = '', ?string $parent_menu = null, int $position = 5 ): void {
 		$this->register_args->show_in_menu = true;
 		$this->register_args->menu_position = $position;
 
@@ -620,7 +622,7 @@ class Post_Type {
 			$this->register_args->show_in_menu = $parent_menu;
 		}
 		if ( '' !== $icon ) {
-			$this->register_args->menu_icon = $icon instanceof Dashicons ? $icon->value : $icon;
+			$this->register_args->menu_icon = \is_string( $icon ) ? $icon : $icon->value;
 		}
 	}
 
@@ -754,7 +756,7 @@ class Post_Type {
 	 *
 	 * @since WP 7.2
 	 *
-	 * @link https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/
+	 * @link  https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/
 	 *
 	 * @param bool $is_randomable - Whether to allow random content URLs.
 	 *

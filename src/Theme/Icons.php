@@ -14,6 +14,8 @@ namespace Lipe\Lib\Theme;
  * @since    6.0.0
  */
 enum Icons: string {
+	use Icon_Trait;
+
 	case ARROW_DOWN          = 'core/arrow-down';
 	case ARROW_DOWN_LEFT     = 'core/arrow-down-left';
 	case ARROW_DOWN_RIGHT    = 'core/arrow-down-right';
@@ -102,45 +104,6 @@ enum Icons: string {
 	case TIP                 = 'core/tip';
 	case UPLOAD              = 'core/upload';
 	case VERSE               = 'core/verse';
-
-
-	/**
-	 * Generate an HTML icon tag for the icon.
-	 *
-	 * @param string|\BackedEnum $class_name - Optional custom CSS class to add to the icon.
-	 *
-	 * @return string
-	 */
-	public function icon( string|\BackedEnum $class_name = '' ): string {
-		$config = $this->get_icon_config();
-		if ( null === $config ) {
-			return '';
-		}
-
-		$classes = new Class_Names( [
-			'wp-core-icon',
-			'icon-' . \str_replace( '/', '-', $this->value ),
-			$class_name,
-		] );
-		$svg = \str_replace( [ "\n", "\t" ], '', $config['content'] );
-
-		return '<i class="' . $classes . '">' . $svg . '</i>';
-	}
-
-
-	/**
-	 * Get the URL to the SVG file for the icon.
-	 *
-	 * @return string
-	 */
-	public function svg_url(): string {
-		$config = $this->get_icon_config();
-		if ( null === $config ) {
-			return '';
-		}
-
-		return site_url( \str_replace( wp_normalize_path( ABSPATH ), '', wp_normalize_path( $config['path'] ) ) );
-	}
 
 
 	/**

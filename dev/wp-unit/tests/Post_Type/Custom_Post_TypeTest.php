@@ -3,7 +3,10 @@ declare( strict_types=1 );
 
 namespace Lipe\Lib\Post_Type;
 
+use Lipe\Lib\Theme\Admin_Icons;
+use Lipe\Lib\Theme\Dashicons;
 use Lipe\WP_Unit\Utils\PrivateAccess;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @author Mat Lipe
@@ -101,6 +104,15 @@ class Custom_Post_TypeTest extends \WP_UnitTestCase {
 	}
 
 
+	#[DataProvider( 'providerMenuIcons' )]
+	public function test_show_in_menu_icon( string|Dashicons|Admin_Icons $icon, string $expected, string $message ): void {
+		$cpt = new Post_Type( 'wp-unit-testing' );
+		$cpt->show_in_menu( $icon );
+
+		$this->assertSame( $expected, $cpt->register_args->menu_icon, $message );
+	}
+
+
 	public function test_add_support(): void {
 		$cpt = new Post_Type( 'wp-unit-testing' );
 		$cpt->add_support( Register_Post_Type::SUPPORTS_TRACKBACKS );
@@ -173,5 +185,29 @@ class Custom_Post_TypeTest extends \WP_UnitTestCase {
 				'default-mode' => 'template-locked',
 			],
 		], $cpt->register_args->supports );
+	}
+
+
+	/**
+	 * @return array<string, array{icon: string|Dashicons|Admin_Icons, expected: string, message: string}>
+	 */
+	public static function providerMenuIcons(): array {
+		return [
+			'String'      => [
+				'icon'     => 'dashicons-heart',
+				'expected' => 'dashicons-heart',
+				'message'  => 'String icon should pass through unchanged.',
+			],
+			'Dashicons'   => [
+				'icon'     => Dashicons::MEGAPHONE,
+				'expected' => 'dashicons-megaphone',
+				'message'  => 'Dashicons enum should resolve to its class name.',
+			],
+			'Admin Icons' => [
+				'icon'     => Admin_Icons::PIN,
+				'expected' => 'core-admin/pin',
+				'message'  => 'Admin_Icons enum should resolve to its registered icon name.',
+			],
+		];
 	}
 }

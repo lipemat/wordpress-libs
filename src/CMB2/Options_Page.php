@@ -5,6 +5,7 @@ namespace Lipe\Lib\CMB2;
 
 use Lipe\Lib\CMB2\Box\BoxType;
 use Lipe\Lib\Meta\Registered;
+use Lipe\Lib\Theme\Admin_Icons;
 use Lipe\Lib\Theme\Dashicons;
 
 /**
@@ -112,6 +113,7 @@ class Options_Page extends Box {
 	 *
 	 * @example 'dashicons-chart-pie'
 	 * @see     Dashicons
+	 * @see     Admin_Icons
 	 *
 	 * @var string
 	 */
@@ -235,12 +237,13 @@ class Options_Page extends Box {
 	 *
 	 * @link    https://cmb2.io/docs/Box-Properties#icon_url
 	 *
-	 * @param string|Dashicons $icon - The icon to use.
+	 * @param string|Dashicons|Admin_Icons $icon - The icon to use.
+	 *                                           Admin_Icons require WP 7.2+.
 	 *
 	 * @return void
 	 */
-	public function icon( string|Dashicons $icon ): void {
-		$this->icon_url = $icon instanceof Dashicons ? $icon->value : $icon;
+	public function icon( string|Dashicons|Admin_Icons $icon ): void {
+		$this->icon_url = \is_string( $icon ) ? $icon : $icon->value;
 	}
 
 

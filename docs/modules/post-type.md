@@ -44,7 +44,7 @@ Primary fluent wrapper for registering a custom post type and related admin beha
 - `public function gutenberg_compatible(bool $compatible): void`
 - `public function rest_controllers(string $base = \WP_REST_Posts_Controller::class, string $autosave = \WP_REST_Autosaves_Controller::class, string $revisions = \WP_REST_Revisions_Controller::class, bool $late_registration = false): void`
 - `public function show_in_rest(bool $show = true, ?string $base = null, string $space = 'wp/v2'): void`
-- `public function show_in_menu(Dashicons|string $icon = '', ?string $parent_menu = null, int $position = 5): void`
+- `public function show_in_menu(Dashicons|Admin_Icons|string $icon = '', ?string $parent_menu = null, int $position = 5): void`
 - `public function allow_auto_admin_caps(bool $allowed): void`
 - `public function can_export(bool $can_export): void`
 - `public function capability_type(array|string $capability_type): void`

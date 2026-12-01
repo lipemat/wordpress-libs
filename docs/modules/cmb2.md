@@ -131,7 +131,7 @@ Extends `Box` for CMB2-backed settings pages, including network-aware storage be
 - `public function parent_slug(string $parent_slug): void`
 - `public function network(bool $is_network = true): void`
 - `public function position(int $position): void`
-- `public function icon(string|Dashicons $icon): void`
+- `public function icon(string|Dashicons|Admin_Icons $icon): void`
 - `public function display_cb(\Closure $display_cb): void`
 - `public function message_cb(\Closure $message_cb): void`
 - `public function save_button(?string $text): void`

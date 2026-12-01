@@ -225,6 +225,7 @@ class Register_Post_Type implements ArgsRules {
 	 *   - Pass the name of a Dashicons helper class to use a font icon, e.g. `dashicons-chart-pie`.
 	 *   - Pass a URL to a custom icon.
 	 *   - Pass `'none'` to leave `div.wp-menu-image` empty, so an icon can be added via CSS.
+	 *   - Pass a registered icon name, e.g. `core-admin/pin` (WP 7.2+).
 	 *
 	 * Defaults to use the posts icon.
 	 */
@@ -415,7 +416,7 @@ class Register_Post_Type implements ArgsRules {
 	 *
 	 * Default true if `$publicly_queryable` and `$has_archive` are true.
 	 *
-	 * @link https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/
+	 * @link  https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/
 	 *
 	 * @var bool
 	 */

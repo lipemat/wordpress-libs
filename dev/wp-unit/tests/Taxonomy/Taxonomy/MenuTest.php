@@ -4,7 +4,9 @@ declare( strict_types=1 );
 namespace Lipe\Lib\Taxonomy\Taxonomy;
 
 use Lipe\Lib\Taxonomy\Taxonomy;
+use Lipe\Lib\Theme\Admin_Icons;
 use Lipe\Lib\Theme\Dashicons;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @author Mat Lipe
@@ -216,5 +218,40 @@ class MenuTest extends \WP_UnitTestCase {
 				6 => 'dashicons-megaphone',
 			],
 		], $menu );
+	}
+
+
+	#[DataProvider( 'providerParentMenuIcons' )]
+	public function test_parent_menu_icon( string|Dashicons|Admin_Icons $icon, string $expected, string $message ): void {
+		global $menu;
+		$object = new Taxonomy( 'test-tax', [ 'post' ] )->show_in_menu();
+		$object->parent_menu( $icon, 3 );
+		do_action( 'admin_menu' );
+
+		$this->assertSame( $expected, $menu[3][6], $message );
+	}
+
+
+	/**
+	 * @return array<string, array{icon: string|Dashicons|Admin_Icons, expected: string, message: string}>
+	 */
+	public static function providerParentMenuIcons(): array {
+		return [
+			'String'      => [
+				'icon'     => 'dashicons-heart',
+				'expected' => 'dashicons-heart',
+				'message'  => 'String icon should pass through unchanged.',
+			],
+			'Dashicons'   => [
+				'icon'     => Dashicons::MEGAPHONE,
+				'expected' => 'dashicons-megaphone',
+				'message'  => 'Dashicons enum should resolve to its class name.',
+			],
+			'Admin Icons' => [
+				'icon'     => Admin_Icons::PIN,
+				'expected' => 'core-admin/pin',
+				'message'  => 'Admin_Icons enum should resolve to its registered icon name.',
+			],
+		];
 	}
 }

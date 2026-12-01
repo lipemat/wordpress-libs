@@ -12,10 +12,12 @@ The Theme module contains helpers for front-end assets, manifest-driven script l
 
 ## Types in this module
 
+- `Lipe\Lib\Theme\Admin_Icons` (enum)
 - `Lipe\Lib\Theme\CSS_Modules`
 - `Lipe\Lib\Theme\Class_Names`
 - `Lipe\Lib\Theme\Dashicons` (enum)
 - `Lipe\Lib\Theme\Icons` (enum)
+- `Lipe\Lib\Theme\Icon_Trait` (trait)
 - `Lipe\Lib\Theme\Register_Sidebar`
 - `Lipe\Lib\Theme\Resources`
 - `Lipe\Lib\Theme\Template`
@@ -114,6 +116,30 @@ Enum mapping to the WP 7.0+ `@wordpress/icons` registry plus helpers to render a
 use Lipe\Lib\Theme\Icons;
 
 echo Icons::SEARCH->icon();
+```
+
+## `Admin_Icons`
+
+Enum mapping to the WP 7.2+ `core-admin` icon collection plus the same helpers as `Icons`. Calling a helper on WP < 7.2 triggers `_doing_it_wrong()` and returns an empty string.
+
+`Admin_Icons` cases may also be passed to menu icon consumers which accept `Dashicons` (`Post_Type::show_in_menu()`, `Options_Page::icon()`, `Taxonomy\Menu::parent_menu()`). WordPress 7.2+ renders registered icon names as inline SVGs. For `WP_Admin_Bar::add_node()`, pass `Admin_Icons::PIN->value` to the `icon` argument.
+
+Do not use `Icons` for admin icons. The `core` collection is meant for the front end, content and the Icon block, and may be unregistered by plugins or themes.
+
+### Key public methods
+
+- `public function icon(string|\BackedEnum $class_name = ''): string`
+- `public function svg_url(): string`
+
+### Example
+
+```php
+<?php
+use Lipe\Lib\Theme\Admin_Icons;
+
+echo Admin_Icons::PIN->icon();
+
+$post_type->show_in_menu( Admin_Icons::MEGAPHONE );
 ```
 
 ## `Register_Sidebar`
