@@ -69,15 +69,14 @@ class Runner {
 
 
 	/**
-	 * Store a last run stamp and run the `run` method.
+	 * Remove the task from the WordPress cron system.
 	 *
-	 * @see Cron::run()
+	 * `init` schedules the task again when called.
 	 *
-	 * @return void
+	 * @return int|\WP_Error - Number of events unscheduled.
 	 */
-	protected function run_task(): void {
-		update_option( $this->cron->get_name() . '/last-run', time() );
-		$this->cron->run();
+	public function unschedule_task(): int|\WP_Error {
+		return wp_clear_scheduled_hook( $this->cron->get_name(), [], true );
 	}
 
 
@@ -95,6 +94,19 @@ class Runner {
 			$recurrence = (string) $recurrence->value;
 		}
 		wp_schedule_event( \time() - 1, $recurrence, $this->cron->get_name() );
+	}
+
+
+	/**
+	 * Store a last run stamp and run the `run` method.
+	 *
+	 * @see Cron::run()
+	 *
+	 * @return void
+	 */
+	protected function run_task(): void {
+		update_option( $this->cron->get_name() . '/last-run', time() );
+		$this->cron->run();
 	}
 
 

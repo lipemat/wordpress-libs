@@ -43,6 +43,7 @@ Schedules and runs recurring cron implementations.
 ### Key public methods
 
 - `public function init(): void`
+- `public function unschedule_task(): int|\WP_Error`
 - `public function get_next_run(): int|false`
 - `public function get_last_run(): int|false`
 - `public static function factory(Cron $event): static`
@@ -55,6 +56,7 @@ Schedules and runs one-time cron implementations with arbitrary payload data.
 
 - `public function init(): void`
 - `public function schedule(mixed $data, ?int $timestamp = null): bool|\WP_Error`
+- `public function unschedule(mixed $data): int|\WP_Error`
 - `public function get_next_run(mixed $data): int|false`
 - `public function get_last_run(): int|false`
 - `public static function factory(SingleCron $cron): static`

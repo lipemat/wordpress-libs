@@ -44,4 +44,73 @@ class RunnerTest extends \WP_UnitTestCase {
 		$this->assertEquals( date( 'd/m/y', \strtotime( '+1 day' ) ), date( 'd/m/y', wp_next_scheduled( 'runner-test' ) ) );
 		$this->assertEquals( date( 'd/m/y', \strtotime( '+1 day' ) ), date( 'd/m/y', $runner->get_next_run() ) );
 	}
+
+
+	public function test_unschedule_task_removes_scheduled_event(): void {
+		$runner = Runner::factory( self::get_cron( 'runner-unschedule' ) );
+		$runner->init();
+		self::assertIsInt( $runner->get_next_run(), 'Event should be scheduled before unscheduling' );
+
+		$result = $runner->unschedule_task();
+
+		$this->assertSame( 1, $result, 'One event should be unscheduled' );
+		$this->assertFalse( $runner->get_next_run(), 'Event should no longer be scheduled' );
+	}
+
+
+	public function test_unschedule_task_not_scheduled(): void {
+		$runner = Runner::factory( self::get_cron( 'runner-never-scheduled' ) );
+
+		$result = $runner->unschedule_task();
+
+		$this->assertSame( 0, $result );
+	}
+
+
+	public function test_unschedule_task_keeps_other_tasks(): void {
+		$runner = Runner::factory( self::get_cron( 'runner-unschedule' ) );
+		$runner->init();
+		$other = Runner::factory( self::get_cron( 'runner-other' ) );
+		$other->init();
+
+		$runner->unschedule_task();
+
+		$this->assertFalse( $runner->get_next_run(), 'Unscheduled task should be removed' );
+		self::assertIsInt( $other->get_next_run(), 'Other task should remain scheduled' );
+	}
+
+
+	public function test_unschedule_task_failure_returns_wp_error(): void {
+		$runner = Runner::factory( self::get_cron( 'runner-unschedule' ) );
+		$runner->init();
+		add_filter( 'pre_clear_scheduled_hook', fn() => false );
+
+		$result = $runner->unschedule_task();
+
+		$this->assertWPError( $result );
+	}
+
+
+	private static function get_cron( string $name ): Cron {
+		return new readonly class( $name ) implements Cron {
+			public function __construct(
+				private string $name,
+			) {
+			}
+
+
+			public function get_name(): string {
+				return $this->name;
+			}
+
+
+			public function get_recurrence(): string {
+				return 'daily';
+			}
+
+
+			public function run(): void {
+			}
+		};
+	}
 }

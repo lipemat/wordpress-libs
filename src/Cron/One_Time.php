@@ -41,7 +41,7 @@ class One_Time {
 	 * @return void
 	 */
 	public function init(): void {
-		add_action( $this->cron->get_name(), $this->run_task( ... ), 10 );
+		add_action( $this->cron->get_name(), $this->run_task( ... ) );
 	}
 
 
@@ -56,6 +56,18 @@ class One_Time {
 	 */
 	public function schedule( mixed $data, ?int $timestamp = null ): bool|\WP_Error {
 		return wp_schedule_single_event( $timestamp ?? ( time() - 1 ), $this->cron->get_name(), [ $data ] );
+	}
+
+
+	/**
+	 * Unschedule every pending event scheduled with this data.
+	 *
+	 * @param mixed $data - The data passed to `schedule`.
+	 *
+	 * @return int|\WP_Error - Number of events unscheduled.
+	 */
+	public function unschedule( mixed $data ): int|\WP_Error {
+		return wp_clear_scheduled_hook( $this->cron->get_name(), [ $data ], true );
 	}
 
 
