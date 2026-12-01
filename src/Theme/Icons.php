@@ -24,6 +24,7 @@ enum Icons: string {
 	case ARROW_UP            = 'core/arrow-up';
 	case ARROW_UP_LEFT       = 'core/arrow-up-left';
 	case ARROW_UP_RIGHT      = 'core/arrow-up-right';
+	case ASTERISK            = 'core/asterisk';
 	case AT_SYMBOL           = 'core/at-symbol';
 	case AUDIO               = 'core/audio';
 	case BELL                = 'core/bell';
@@ -58,6 +59,7 @@ enum Icons: string {
 	case ERROR               = 'core/error';
 	case EXTERNAL            = 'core/external';
 	case FILE                = 'core/file';
+	case FOLDER              = 'core/folder';
 	case GALLERY             = 'core/gallery';
 	case GROUP               = 'core/group';
 	case HEADING             = 'core/heading';
@@ -79,6 +81,7 @@ enum Icons: string {
 	case PEOPLE              = 'core/people';
 	case PLUS                = 'core/plus';
 	case PLUS_CIRCLE         = 'core/plus-circle';
+	case POST_COMMENTS       = 'core/post-comments';
 	case PREVIOUS            = 'core/previous';
 	case PUBLISHED           = 'core/published';
 	case QUOTE               = 'core/quote';

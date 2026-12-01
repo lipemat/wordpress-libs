@@ -7,6 +7,7 @@ namespace Lipe\Lib\Settings;
 use Lipe\Lib\Settings\Settings_Page\Field;
 use Lipe\Lib\Settings\Settings_Page\SectionArgs;
 use Lipe\Lib\Settings\Settings_Page\Settings;
+use Lipe\WP_Unit\Utils\PrivateAccess;
 use mocks\Settings_Page_Mock;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -477,22 +478,25 @@ class Settings_PageTest extends \WP_UnitTestCase {
 
 	public function test_display_status_messages(): void {
 		$mock = Settings_Page::factory( new Settings_Page_Mock( false ) );
-		get_echo( [ $mock, 'render' ] );
-		$this->assertEmpty( get_echo( fn() => call_private_method( $mock, 'display_status_messages' ) ) );
+		tests_get_echo( [ $mock, 'render' ] );
+		$this->assertEmpty( tests_get_echo( fn() => PrivateAccess::in()->call_private_method( $mock, 'display_status_messages' ) ) );
 
 		$_GET['settings-updated'] = 'true';
-		get_echo( [ $mock, 'render' ] );
-		$this->assertEmpty( get_echo( fn() => call_private_method( $mock, 'display_status_messages' ) ) );
+		tests_get_echo( [ $mock, 'render' ] );
+		$this->assertEmpty( tests_get_echo( fn() => PrivateAccess::in()->call_private_method( $mock, 'display_status_messages' ) ) );
 
-		get_echo( [ $mock, 'render' ] );
+		tests_get_echo( [ $mock, 'render' ] );
 		// Still empty because we use 'option-general.php' as the parent menu.
-		$this->assertEmpty( get_echo( fn() => call_private_method( $mock, 'display_status_messages' ) ) );
+		$this->assertEmpty( tests_get_echo( fn() => PrivateAccess::in()->call_private_method( $mock, 'display_status_messages' ) ) );
 
 		$settings = $this->mock_settings( false, [ 'get_parent_menu_slug' ] );
 		$settings->method( 'get_parent_menu_slug' )->willReturn( 'tools.php' );
 		$mock = Settings_Page::factory( $settings );
-		get_echo( [ $mock, 'render' ] );
-		$this->assertSame( "<div id='setting-error-testing/anon/mock-settings' class='notice notice-success settings-error is-dismissible'> <p><strong>Settings Saved.</strong></p></div> <div id='setting-error-testing/anon/mock-settings' class='notice notice-success settings-error is-dismissible'> <p><strong>Settings Saved.</strong></p></div>", strip_ws_all( get_echo( fn() => call_private_method( $mock, 'display_status_messages' ) ) ) );
+		tests_get_echo( [ $mock, 'render' ] );
+		$notice = '<div id="setting-error-testing/anon/mock-settings" class="notice notice-success settings-error is-dismissible"><p><strong>Settings Saved.</strong></p></div>';
+		\ob_start();
+		PrivateAccess::in()->call_private_method( $mock, 'display_status_messages' );
+		$this->assertEqualHTML( $notice . $notice, \preg_replace( '/>\s+</', '><', \trim( (string) \ob_get_clean() ) ) );
 	}
 
 
