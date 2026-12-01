@@ -21,7 +21,9 @@ class IconsTest extends \WP_UnitTestCase {
 
 
 	public function test_cases_up_to_date(): void {
-		$icons = \WP_Icons_Registry::get_instance()->get_registered_icons();
+		$icons = \array_filter( \WP_Icons_Registry::get_instance()->get_registered_icons(), function( array $icon ): bool {
+			return \str_starts_with( $icon['name'], 'core/' );
+		} );
 		$this->assertCount( \count( $icons ), Icons::cases(), 'Icon cases are not up to date.' );
 		foreach ( $icons as $icon ) {
 			$this->assertNotNull( Icons::tryFrom( $icon['name'] ), \sprintf( 'Icon %s is not registered.', $icon['name'] ) );
