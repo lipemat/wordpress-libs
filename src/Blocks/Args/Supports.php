@@ -67,6 +67,7 @@ class Supports implements ArgsRules {
 	 * Suport background styles
 	 *
 	 * @var array{
+	 *     backgroundClip?: bool,
 	 *     backgroundImage?: bool,
 	 *     backgroundSize?: bool,
 	 *     gradient?: bool

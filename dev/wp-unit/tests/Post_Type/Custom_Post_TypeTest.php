@@ -3,6 +3,8 @@ declare( strict_types=1 );
 
 namespace Lipe\Lib\Post_Type;
 
+use Lipe\WP_Unit\Utils\PrivateAccess;
+
 /**
  * @author Mat Lipe
  * @since  August 2024
@@ -72,6 +74,30 @@ class Custom_Post_TypeTest extends \WP_UnitTestCase {
 		$this->assertTrue( $cpt->register_args->rewrite );
 		$cpt->publicly_queryable( false );
 		$this->assertFalse( $cpt->register_args->rewrite );
+	}
+
+
+	public function test_randomable_passed_to_registration(): void {
+		$registered = [];
+		add_filter( 'register_post_type_args', function( array $args ) use ( &$registered ) {
+			$registered = $args;
+			return $args;
+		} );
+		$cpt = new Post_Type( 'wp-unit-testing' );
+		$cpt->randomable( false );
+		PrivateAccess::in()->call_private_method( $cpt, 'register' );
+
+		$this->assertFalse( $registered['randomable'] );
+	}
+
+
+	public function test_randomable_unset_by_default(): void {
+		$cpt = new Post_Type( 'wp-unit-testing' );
+		$this->assertArrayHasKey( 'has_archive', PrivateAccess::in()->call_private_method( $cpt, 'get_post_type_args' ) );
+		$this->assertArrayNotHasKey( 'randomable', PrivateAccess::in()->call_private_method( $cpt, 'get_post_type_args' ) );
+
+		$cpt->randomable( true );
+		$this->assertTrue( PrivateAccess::in()->call_private_method( $cpt, 'get_post_type_args' )['randomable'] );
 	}
 
 

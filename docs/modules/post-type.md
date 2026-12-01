@@ -54,6 +54,7 @@ Primary fluent wrapper for registering a custom post type and related admin beha
 - `public function has_archive(bool|string $has_archive): void`
 - `public function hierarchical(bool $is_hierarchical): void`
 - `public function embeddable(bool $is_embeddable): void`
+- `public function randomable(bool $is_randomable): void` (WP 7.2+)
 - `public function map_meta_cap(bool $use_mapping): void`
 - `public function public(bool $is_public): void`
 - `public function publicly_queryable(bool $is_queryable): void`

@@ -406,4 +406,18 @@ class Register_Post_Type implements ArgsRules {
 	 * @var bool
 	 */
 	public bool $embeddable;
+
+	/**
+	 * Whether posts of this type may be served by the random content
+	 * URL (`/random/{post_type}/`).
+	 *
+	 * @since WP 7.2
+	 *
+	 * Default true if `$publicly_queryable` and `$has_archive` are true.
+	 *
+	 * @link https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/
+	 *
+	 * @var bool
+	 */
+	public bool $randomable;
 }

@@ -748,6 +748,24 @@ class Post_Type {
 
 
 	/**
+	 * Whether posts of this type may be served by the random content URL.
+	 *
+	 * Default is true if the post type is publicly queryable and has an archive.
+	 *
+	 * @since WP 7.2
+	 *
+	 * @link https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/
+	 *
+	 * @param bool $is_randomable - Whether to allow random content URLs.
+	 *
+	 * @return void
+	 */
+	public function randomable( bool $is_randomable ): void {
+		$this->register_args->randomable = $is_randomable;
+	}
+
+
+	/**
 	 * Whether to use the internal default meta capability handling.
 	 *
 	 * @param bool $use_mapping - Whether to use mapping.
