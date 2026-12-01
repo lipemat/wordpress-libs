@@ -1,6 +1,6 @@
 ################################
 #
-# @version 6.2.1
+# @version 6.5.3
 #
 ################################
 
@@ -11,6 +11,8 @@ composer.lock
 
 # system/hidden files
 *.bak
+*.code-workspace
+*.map
 *.sublime-project
 *.sublime-workspace
 *.swp
@@ -31,13 +33,18 @@ composer.lock
 .svn
 .vscode
 Thumbs.db
+apple-developer-merchantid-domain-association
 ehthumbs.db
 tsconfig.tsbuildinfo
 
 # log files
 *.log
 
+# AI
+.junie
+
 # local configs
+.env.local
 local-config.php
 local-config.json
 phpcs.xml
