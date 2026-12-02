@@ -755,11 +755,11 @@ class Box {
 
 
 	/**
-	 * Tabs for this box
+	 * Set all the tabs for this box at once.
 	 *
 	 * @see Box::add_tab
 	 *
-	 * @param array<string, string> $tabs - Tabs for this box.
+	 * @param array<string, string> $tabs - Tab labels keyed by tab ID.
 	 *
 	 * @return void
 	 */
