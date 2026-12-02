@@ -52,7 +52,8 @@ enum ScriptHandles: string {
 			self::ADMIN        => [
 				'LIPE_LIBS_ADMIN_CONFIG' => [
 					'cmb2BoxTabs' => [
-						'field' => Tabs::TAB_FIELD,
+						'dataJs' => Tabs::DATA_JS,
+						'field'  => Tabs::TAB_FIELD,
 					],
 				],
 			],

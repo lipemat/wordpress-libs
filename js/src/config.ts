@@ -7,7 +7,8 @@ type BlockEditorConfig = {
 
 type AdminConfig = {
 	cmb2BoxTabs: {
-		field: string
+		dataJs: string;
+		field: string;
 	};
 }
 

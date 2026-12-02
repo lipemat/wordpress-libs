@@ -23,6 +23,7 @@ class Tabs {
 	use Singleton;
 
 	public const string TAB_FIELD = 'lipe/lib/cmb2/box/tabs/active-tab';
+	public const string DATA_JS   = 'lipe/lib/cmb2/box/tabs';
 
 	public const string STYLE_HORIZONTAL = 'horizontal';
 	public const string STYLE_VERTICAL   = 'vertical';
@@ -136,10 +137,14 @@ class Tabs {
 	public function render_nav( string $cmb_id, int|string $object_id, string $object_type, \CMB2 $cmb ): void {
 		$tabs = $cmb->prop( 'tabs' );
 		if ( \is_array( $tabs ) && [] !== $tabs ) {
-			echo '<ul class="cmb-tab-nav" data-js="lipe/lib/cmb2/box/tabs">';
+			\printf(
+				'<ul class="cmb-tab-nav" data-js="%s" data-field="%s">',
+				esc_attr( self::DATA_JS ),
+				esc_attr( self::TAB_FIELD )
+			);
 
-			//phpcs:ignore WordPress.Security.NonceVerification -- Using in a URL parameter to set the active tab.
-			$active_nav = isset( $_REQUEST[ self::TAB_FIELD ] ) ? esc_attr( sanitize_text_field( wp_unslash( $_REQUEST[ self::TAB_FIELD ] ) ) ) : \key( $tabs );
+			$requested = Url::in()->get_query_arg( Url::in()->get_current_url(), self::TAB_FIELD );
+			$active_nav = \is_string( $requested ) && isset( $tabs[ $requested ] ) ? $requested : (string) \array_key_first( $tabs );
 
 			foreach ( $tabs as $key => $label ) {
 				$class = "cmb-tab-$key";
@@ -201,7 +206,7 @@ class Tabs {
 			$field->render_field_callback();
 		}
 		$output = (string) \ob_get_clean();
-		echo $this->capture_fields( $output, $field_args ); //phpcs:ignore
+		echo $this->capture_fields( $output, $field_args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Field markup is escaped by CMB2.
 	}
 
 
@@ -226,7 +231,7 @@ class Tabs {
 		foreach ( $this->fields_output as $tab => $fields ) {
 			$active_panel = $this->active_panel === $tab ? 'show' : '';
 			echo '<div class="' . esc_attr( $active_panel ) . ' cmb-tab-panel cmb2-metabox cmb-tab-panel-' . esc_attr( $tab ) . '">';
-			echo implode( '', $fields ); //phpcs:ignore
+			echo \implode( '', $fields ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Field markup is escaped by CMB2.
 			echo '</div>';
 		}
 

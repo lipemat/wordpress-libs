@@ -1,26 +1,79 @@
 import {ADMIN} from '../../config';
 
 
-jQuery( function( $ ) {
-	'use strict';
-	$( '[data-js="lipe/lib/cmb2/box/tabs"]' ).on( 'click', 'a', function( ev: JQuery.ClickEvent ) {
-		ev.preventDefault();
-		const $li = $( this ).parent(),
-			panel = $li.data( 'panel' ),
-			$wrapper = $li.parents( '.cmb-tabs' ).find( '.cmb2-wrap-tabs' ),
-			$panel = $wrapper.find( '[class*="cmb-tab-panel-' + panel + '"]' );
-
-		try {
-			const $redirect = $( '[name="_wp_http_referer"]' ),
-				url = new URL( $redirect.val()?.toString() ?? '' );
+/**
+ * Store the active panel in the referer fields so it is restored after save.
+ *
+ * @param panel - Active panel identifier.
+ */
+function updateReferer( panel: string ): void {
+	try {
+		const redirects = document.querySelectorAll<HTMLInputElement>( '[name="_wp_http_referer"]' );
+		if ( redirects.length > 0 ) {
+			const url = new URL( redirects[ 0 ].value );
 			url.searchParams.set( ADMIN.cmb2BoxTabs.field, panel );
-			$redirect.val( url.toString() );
-		} catch ( error ) {
-			console.error( error );
+			redirects.forEach( redirect => {
+				redirect.value = url.toString();
+			} );
 		}
+	} catch ( error ) {
+		console.error( error );
+	}
+}
 
-		$li.addClass( 'cmb-tab-active' ).siblings().removeClass( 'cmb-tab-active' );
-		$wrapper.find( '.cmb-tab-panel' ).removeClass( 'show' );
-		$panel.addClass( 'show' );
+/**
+ * Mark a tab as active and clear the active state from its siblings.
+ *
+ * @param li - Clicked tab list item.
+ */
+function activateTab( li: HTMLElement ): void {
+	Array.from( li.parentElement?.children ?? [] ).forEach( sibling => {
+		sibling.classList.toggle( 'cmb-tab-active', sibling === li );
 	} );
-} );
+}
+
+/**
+ * Show the panel matching the tab and hide all others in the same box.
+ *
+ * @param li    - Clicked tab list item.
+ * @param panel - Panel identifier to show.
+ */
+function showPanel( li: HTMLElement, panel: string ): void {
+	const wrapper = li.closest( '.cmb-tabs' )?.querySelector( '.cmb2-wrap-tabs' );
+	wrapper?.querySelectorAll( '.cmb-tab-panel' ).forEach( el => {
+		el.classList.toggle( 'show', el.className.includes( 'cmb-tab-panel-' + panel ) );
+	} );
+}
+
+/**
+ * Switch tabs when a tab link is clicked.
+ *
+ * @param ev - Click event from the tabs container.
+ */
+function handleClick( ev: Event ): void {
+	const link = ( ev.target instanceof Element ) ? ev.target.closest( 'a' ) : null;
+	const li = link?.parentElement;
+	if ( ! ( li instanceof HTMLElement ) ) {
+		return;
+	}
+	ev.preventDefault();
+	const panel = li.dataset.panel ?? '';
+	updateReferer( panel );
+	activateTab( li );
+	showPanel( li, panel );
+}
+
+/**
+ * Attach click listeners to every CMB2 box tabs container.
+ */
+function init(): void {
+	document.querySelectorAll( `[data-js="${ADMIN.cmb2BoxTabs.dataJs}"]` ).forEach( el => {
+		el.addEventListener( 'click', handleClick );
+	} );
+}
+
+if ( 'loading' === document.readyState ) {
+	document.addEventListener( 'DOMContentLoaded', init );
+} else {
+	init();
+}
