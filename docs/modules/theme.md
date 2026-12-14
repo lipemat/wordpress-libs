@@ -118,11 +118,11 @@ use Lipe\Lib\Theme\Icons;
 echo Icons::SEARCH->icon();
 ```
 
-## `Admin_Icons`
+## `AdminIcons`
 
 Enum mapping to the WP 7.2+ `core-admin` icon collection plus the same helpers as `Icons`. Calling a helper on WP < 7.2 triggers `_doing_it_wrong()` and returns an empty string.
 
-`Admin_Icons` cases may also be passed to menu icon consumers which accept `Dashicons` (`Post_Type::show_in_menu()`, `Options_Page::icon()`, `Taxonomy\Menu::parent_menu()`). WordPress 7.2+ renders registered icon names as inline SVGs. For `WP_Admin_Bar::add_node()`, pass `Admin_Icons::PIN->value` to the `icon` argument.
+`AdminIcons` cases may also be passed to menu icon consumers which accept `Dashicons` (`Post_Type::show_in_menu()`, `Options_Page::icon()`, `Taxonomy\Menu::parent_menu()`). WordPress 7.2+ renders registered icon names as inline SVGs. For `WP_Admin_Bar::add_node()`, pass `Admin_Icons::PIN->value` to the `icon` argument.
 
 Do not use `Icons` for admin icons. The `core` collection is meant for the front end, content and the Icon block, and may be unregistered by plugins or themes.
 
@@ -135,11 +135,11 @@ Do not use `Icons` for admin icons. The `core` collection is meant for the front
 
 ```php
 <?php
-use Lipe\Lib\Theme\Admin_Icons;
+use Lipe\Lib\Theme\AdminIcons;
 
-echo Admin_Icons::PIN->icon();
+echo AdminIcons::PIN->icon();
 
-$post_type->show_in_menu( Admin_Icons::MEGAPHONE );
+$post_type->show_in_menu( AdminIcons::MEGAPHONE );
 ```
 
 ## `Register_Sidebar`

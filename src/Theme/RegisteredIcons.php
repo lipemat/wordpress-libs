@@ -9,7 +9,7 @@ namespace Lipe\Lib\Theme;
  * @author Mat Lipe
  * @since  6.1.0
  */
-trait Icon_Trait {
+trait RegisteredIcons {
 	/**
 	 * Get the registered icon data in a way which handles WP versions
 	 * and missing icons gracefully.

@@ -4,7 +4,7 @@ declare( strict_types=1 );
 namespace Lipe\Lib\Taxonomy\Taxonomy;
 
 use Lipe\Lib\Taxonomy\Taxonomy;
-use Lipe\Lib\Theme\Admin_Icons;
+use Lipe\Lib\Theme\AdminIcons;
 use Lipe\Lib\Theme\Dashicons;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -222,7 +222,7 @@ class MenuTest extends \WP_UnitTestCase {
 
 
 	#[DataProvider( 'providerParentMenuIcons' )]
-	public function test_parent_menu_icon( string|Dashicons|Admin_Icons $icon, string $expected, string $message ): void {
+	public function test_parent_menu_icon( string|Dashicons|AdminIcons $icon, string $expected, string $message ): void {
 		global $menu;
 		$object = new Taxonomy( 'test-tax', [ 'post' ] )->show_in_menu();
 		$object->parent_menu( $icon, 3 );
@@ -233,7 +233,7 @@ class MenuTest extends \WP_UnitTestCase {
 
 
 	/**
-	 * @return array<string, array{icon: string|Dashicons|Admin_Icons, expected: string, message: string}>
+	 * @return array<string, array{icon: string|Dashicons|AdminIcons, expected: string, message: string}>
 	 */
 	public static function providerParentMenuIcons(): array {
 		return [
@@ -248,7 +248,7 @@ class MenuTest extends \WP_UnitTestCase {
 				'message'  => 'Dashicons enum should resolve to its class name.',
 			],
 			'Admin Icons' => [
-				'icon'     => Admin_Icons::PIN,
+				'icon'     => AdminIcons::PIN,
 				'expected' => 'core-admin/pin',
 				'message'  => 'Admin_Icons enum should resolve to its registered icon name.',
 			],

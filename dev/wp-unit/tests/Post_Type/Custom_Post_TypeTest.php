@@ -3,7 +3,7 @@ declare( strict_types=1 );
 
 namespace Lipe\Lib\Post_Type;
 
-use Lipe\Lib\Theme\Admin_Icons;
+use Lipe\Lib\Theme\AdminIcons;
 use Lipe\Lib\Theme\Dashicons;
 use Lipe\WP_Unit\Utils\PrivateAccess;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -105,7 +105,7 @@ class Custom_Post_TypeTest extends \WP_UnitTestCase {
 
 
 	#[DataProvider( 'providerMenuIcons' )]
-	public function test_show_in_menu_icon( string|Dashicons|Admin_Icons $icon, string $expected, string $message ): void {
+	public function test_show_in_menu_icon( string|Dashicons|AdminIcons $icon, string $expected, string $message ): void {
 		$cpt = new Post_Type( 'wp-unit-testing' );
 		$cpt->show_in_menu( $icon );
 
@@ -189,7 +189,7 @@ class Custom_Post_TypeTest extends \WP_UnitTestCase {
 
 
 	/**
-	 * @return array<string, array{icon: string|Dashicons|Admin_Icons, expected: string, message: string}>
+	 * @return array<string, array{icon: string|Dashicons|AdminIcons, expected: string, message: string}>
 	 */
 	public static function providerMenuIcons(): array {
 		return [
@@ -204,7 +204,7 @@ class Custom_Post_TypeTest extends \WP_UnitTestCase {
 				'message'  => 'Dashicons enum should resolve to its class name.',
 			],
 			'Admin Icons' => [
-				'icon'     => Admin_Icons::PIN,
+				'icon'     => AdminIcons::PIN,
 				'expected' => 'core-admin/pin',
 				'message'  => 'Admin_Icons enum should resolve to its registered icon name.',
 			],

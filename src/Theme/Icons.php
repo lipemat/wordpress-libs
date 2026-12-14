@@ -14,7 +14,7 @@ namespace Lipe\Lib\Theme;
  * @since    6.0.0
  */
 enum Icons: string {
-	use Icon_Trait;
+	use RegisteredIcons;
 
 	case ARROW_DOWN          = 'core/arrow-down';
 	case ARROW_DOWN_LEFT     = 'core/arrow-down-left';

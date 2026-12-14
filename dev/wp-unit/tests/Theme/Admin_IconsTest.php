@@ -26,35 +26,35 @@ class Admin_IconsTest extends \WP_UnitTestCase {
 		$icons = \array_filter( \WP_Icons_Registry::get_instance()->get_registered_icons(), function( array $icon ): bool {
 			return \str_starts_with( $icon['name'], 'core-admin/' );
 		} );
-		$this->assertCount( \count( $icons ), Admin_Icons::cases(), 'Admin icon cases are not up to date.' );
+		$this->assertCount( \count( $icons ), AdminIcons::cases(), 'Admin icon cases are not up to date.' );
 		foreach ( $icons as $icon ) {
-			$this->assertNotNull( Admin_Icons::tryFrom( $icon['name'] ), \sprintf( 'Icon %s is not registered.', $icon['name'] ) );
+			$this->assertNotNull( AdminIcons::tryFrom( $icon['name'] ), \sprintf( 'Icon %s is not registered.', $icon['name'] ) );
 		}
 	}
 
 
 	public function test_icon(): void {
-		$config = PrivateAccess::in()->call_private_method( Admin_Icons::PIN, 'get_icon_config' );
+		$config = PrivateAccess::in()->call_private_method( AdminIcons::PIN, 'get_icon_config' );
 		$svg = \str_replace( [ "\n", "\t" ], '', $config['content'] );
 
 		$this->assertStringContainsString( '<svg', $svg );
-		$this->assertEqualHTML( '<i class="wp-core-icon icon-core-admin-pin">' . $svg . '</i>', Admin_Icons::PIN->icon() );
+		$this->assertEqualHTML( '<i class="wp-core-icon icon-core-admin-pin">' . $svg . '</i>', AdminIcons::PIN->icon() );
 	}
 
 
 	public function test_icon_not_found(): void {
-		$this->expectDoingItWrong( 'Lipe\Lib\Theme\Admin_Icons::get_icon_config', 'Icon core-admin/pin not found. (This message was added in version 6.1.0.)' );
+		$this->expectDoingItWrong( 'Lipe\Lib\Theme\AdminIcons::get_icon_config', 'Icon core-admin/pin not found. (This message was added in version 6.1.0.)' );
 
 		$all = PrivateAccess::in()->get_private_property( \WP_Icons_Registry::get_instance(), 'registered_icons' );
 		unset( $all['core-admin/pin'] );
 		PrivateAccess::in()->set_private_property( \WP_Icons_Registry::get_instance(), 'registered_icons', $all );
 
-		$this->assertSame( '', Admin_Icons::PIN->icon() );
+		$this->assertSame( '', AdminIcons::PIN->icon() );
 	}
 
 
 	public function test_svg_url(): void {
-		$this->assertStringStartsWith( 'http://wp-libs.loc/wp-includes/', Admin_Icons::PIN->svg_url() );
-		$this->assertStringEndsWith( '.svg', Admin_Icons::PIN->svg_url() );
+		$this->assertStringStartsWith( 'http://wp-libs.loc/wp-includes/', AdminIcons::PIN->svg_url() );
+		$this->assertStringEndsWith( '.svg', AdminIcons::PIN->svg_url() );
 	}
 }

@@ -17,8 +17,8 @@ namespace Lipe\Lib\Theme;
  * @author   Mat Lipe
  * @since    6.1.0
  */
-enum Admin_Icons: string {
-	use Icon_Trait;
+enum AdminIcons: string {
+	use RegisteredIcons;
 
 	case ARROW_DOWN          = 'core-admin/arrow-down';
 	case ARROW_LEFT          = 'core-admin/arrow-left';

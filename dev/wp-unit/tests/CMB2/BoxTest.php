@@ -8,7 +8,7 @@ use Lipe\Lib\CMB2\Box\BoxType;
 use Lipe\Lib\CMB2\Field\Type;
 use Lipe\Lib\Meta\Registered;
 use Lipe\Lib\Settings\Settings_Trait;
-use Lipe\Lib\Theme\Admin_Icons;
+use Lipe\Lib\Theme\AdminIcons;
 use Lipe\Lib\Theme\Dashicons;
 use mocks\Comment_Mock;
 use mocks\Post_Mock;
@@ -330,7 +330,7 @@ class BoxTest extends \WP_UnitTestCase {
 
 
 	#[DataProvider( 'providerOptionsPageIcons' )]
-	public function test_options_page_icon( string|Dashicons|Admin_Icons $icon, string $expected, string $message ): void {
+	public function test_options_page_icon( string|Dashicons|AdminIcons $icon, string $expected, string $message ): void {
 		$box = new Options_Page( 'icon-page', null );
 		$box->icon( $icon );
 
@@ -339,7 +339,7 @@ class BoxTest extends \WP_UnitTestCase {
 
 
 	/**
-	 * @return array<string, array{icon: string|Dashicons|Admin_Icons, expected: string, message: string}>
+	 * @return array<string, array{icon: string|Dashicons|AdminIcons, expected: string, message: string}>
 	 */
 	public static function providerOptionsPageIcons(): array {
 		return [
@@ -354,7 +354,7 @@ class BoxTest extends \WP_UnitTestCase {
 				'message'  => 'Dashicons enum should resolve to its class name.',
 			],
 			'Admin Icons' => [
-				'icon'     => Admin_Icons::PIN,
+				'icon'     => AdminIcons::PIN,
 				'expected' => 'core-admin/pin',
 				'message'  => 'Admin_Icons enum should resolve to its registered icon name.',
 			],
