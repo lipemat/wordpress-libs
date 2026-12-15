@@ -87,17 +87,18 @@ class Custom_Post_TypeTest extends \WP_UnitTestCase {
 			return $args;
 		} );
 		$cpt = new Post_Type( 'wp-unit-testing' );
-		$cpt->randomable( false );
+		$cpt->randomable( true );
 		PrivateAccess::in()->call_private_method( $cpt, 'register' );
 
-		$this->assertFalse( $registered['randomable'] );
+		$this->assertTrue( $registered['randomable'] );
 	}
 
 
-	public function test_randomable_unset_by_default(): void {
+	public function test_randomable_false_by_default(): void {
 		$cpt = new Post_Type( 'wp-unit-testing' );
-		$this->assertArrayHasKey( 'has_archive', PrivateAccess::in()->call_private_method( $cpt, 'get_post_type_args' ) );
-		$this->assertArrayNotHasKey( 'randomable', PrivateAccess::in()->call_private_method( $cpt, 'get_post_type_args' ) );
+		$args = PrivateAccess::in()->call_private_method( $cpt, 'get_post_type_args' );
+		$this->assertArrayHasKey( 'has_archive', $args );
+		$this->assertFalse( $args['randomable'] );
 
 		$cpt->randomable( true );
 		$this->assertTrue( PrivateAccess::in()->call_private_method( $cpt, 'get_post_type_args' )['randomable'] );

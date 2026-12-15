@@ -752,7 +752,7 @@ class Post_Type {
 	/**
 	 * Whether posts of this type may be served by the random content URL.
 	 *
-	 * Default is true if the post type is publicly queryable and has an archive.
+	 * Default is `false`.
 	 *
 	 * @since WP 7.2
 	 *
@@ -930,6 +930,7 @@ class Post_Type {
 		$args->has_archive ??= true;
 		$args->hierarchical ??= false;
 		$args->labels = $this->get_post_type_labels();
+		$args->randomable ??= false;
 		$args->rewrite = $this->get_rewrites();
 		$args->taxonomies ??= [];
 
