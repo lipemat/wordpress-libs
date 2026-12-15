@@ -185,6 +185,79 @@
 	}
 }
 
+// WP stacks `.form-table` cells on mobile, so each row becomes a card.
+@media screen and (max-width: 782px) {
+	.cmb-group-display-table .cmb-rows-wrap {
+		display: block;
+
+		> tbody {
+			display: block;
+
+			// Each field shows its own label instead.
+			> tr:not(.cmb-repeatable-grouping) {
+				display: none;
+			}
+
+			> .cmb-repeatable-grouping {
+				border: 1px solid #dfdfdf;
+				display: flex;
+				flex-wrap: wrap;
+				padding: 0;
+
+				+ .cmb-repeatable-grouping {
+					margin-top: 12px;
+				}
+
+				> td {
+					border: none;
+					box-sizing: border-box;
+					margin: 0 !important; // Beat `#poststuff .inside`.
+				}
+
+				> .cmb-group-table-control {
+					align-items: center;
+					border-bottom: 1px solid #dfdfdf;
+					display: flex;
+					flex-wrap: nowrap;
+					width: auto;
+				}
+
+				> .cmb-group-table-control:first-child {
+					flex: 1 1 0;
+					padding: 0 12px !important;
+				}
+
+				> .cmb-remove-field-row {
+					padding: 0 8px !important;
+				}
+
+				// Fields go below the number and remove button.
+				> .cmb-field-list {
+					flex: 0 0 100%;
+					order: 1;
+					padding: 8px 12px !important;
+				}
+			}
+		}
+
+		.cmb-td > label {
+			display: block !important; // CMB2 hides it inline.
+			flex: 0 0 100%;
+			font-weight: 600;
+			margin-bottom: 4px;
+		}
+
+		.cmb-type-text-money .cmb-td {
+			flex-wrap: wrap;
+
+			> input {
+				flex: 1 1 0;
+				min-width: 0;
+			}
+		}
+	}
+}
+
 .cmb2-options-page .cmb-repeatable-group .cmb-group-name,
 #poststuff .cmb-repeatable-group h2.cmb-group-name {
 	font-size: 18px;
