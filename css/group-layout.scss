@@ -177,6 +177,12 @@
 			margin: 1.2em 0 1em !important;
 		}
 	}
+
+	.cmb-type-text-money .cmb-td {
+		align-items: center;
+		display: flex;
+		gap: .1em;
+	}
 }
 
 .cmb2-options-page .cmb-repeatable-group .cmb-group-name,
