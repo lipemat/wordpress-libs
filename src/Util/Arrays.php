@@ -44,13 +44,19 @@ class Arrays {
 	 *
 	 * Keys are preserved.
 	 *
-	 * @phpstan-template T of array<mixed>
-	 * @phpstan-param T $input_array
+	 * @phpstan-template TKey of array-key
+	 * @phpstan-template TValue
 	 *
-	 * @param array     $input_array   - Array to clean, numeric or associative.
-	 * @param bool      $preserve_keys (optional) - Preserve the original array keys.
+	 * @phpstan-param array<TKey, TValue> $input_array
+	 * @phpstan-param bool                $preserve_keys
 	 *
-	 * @phpstan-return ($preserve_keys is true ? T : list<value-of<T>>)
+	 * @param array                       $input_array   - Array to clean, numeric or associative.
+	 * @param bool                        $preserve_keys (optional) - Preserve the original array keys.
+	 *
+	 * @phpstan-return ($preserve_keys is true
+	 *      ? array<TKey, (TValue is string ? non-falsy-string : (TValue is 0|false|null|array{} ? never : TValue))>
+	 *      : list<(TValue is string ? non-falsy-string : (TValue is 0|false|null|array{} ? never : TValue))>)
+	 *
 	 * @return array
 	 */
 	public function clean( array $input_array, bool $preserve_keys = true ): array {
