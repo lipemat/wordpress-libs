@@ -45,12 +45,12 @@ class One_TimeTest extends \WP_UnitTestCase {
 		$this->assertFalse( $one_time->get_last_run() );
 
 		wp_cron_run_event( 'one-time-test' );
-		$this->assertEquals( date( 'd/m/y H:i' ), date( 'd/m/y H:i', $one_time->get_last_run() ) );
+		self::assertEqualsWithDelta( time(), $one_time->get_last_run(), 5 );
 		$this->assertFalse( $one_time->get_next_run( $test_data ) );
 
 		$data = get_option( 'one-time-test-data' );
 		$this->assertSame( 'value', $data['key'] );
-		$this->assertIsInt( $data['timestamp'] );
+		self::assertIsInt( $data['timestamp'] );
 		$this->assertThat( $data['timestamp'],
 			$this->logicalAnd(
 				$this->greaterThan( \time() - 2 ),
@@ -95,6 +95,17 @@ class One_TimeTest extends \WP_UnitTestCase {
 
 		$this->assertEquals( $test_data, get_option( 'one-time-immediate-data' ) );
 		$this->assertFalse( $one_time->get_next_run( $test_data ) );
+	}
+
+
+	public function test_get_last_run_read_from_database(): void {
+		$one_time = One_Time::factory( self::get_cron() );
+		update_option( 'one-time-unschedule/last-run', self::TIMESTAMP );
+		wp_cache_flush();
+
+		$last_run = $one_time->get_last_run();
+
+		$this->assertSame( self::TIMESTAMP, $last_run );
 	}
 
 

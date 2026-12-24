@@ -3,6 +3,8 @@ declare( strict_types=1 );
 
 namespace Lipe\Lib\Cron;
 
+use Lipe\WP_Unit\Utils\PrivateAccess;
+
 /**
  * @author Mat Lipe
  * @since  May 2024
@@ -32,17 +34,17 @@ class RunnerTest extends \WP_UnitTestCase {
 		$this->assertFalse( wp_get_schedule( 'runner-test' ) );
 
 		$runner = Runner::factory( $mock );
-		call_private_method( $runner, 'schedule_task' );
+		PrivateAccess::in()->call_private_method( $runner, 'schedule_task' );
 		$this->assertNotEmpty( wp_get_schedule( 'runner-test' ) );
-		$this->assertEquals( date( 'd/m/y' ), date( 'd/m/y', wp_next_scheduled( 'runner-test' ) ) );
+		self::assertEqualsWithDelta( time(), wp_next_scheduled( 'runner-test' ), 5 );
 		wp_cron_run_all();
 
-		$this->assertEquals( date( 'd/m/y' ), date( 'd/m/y', get_option( 'runner-test' ) ) );
+		self::assertEqualsWithDelta( time(), (int) get_option( 'runner-test' ), 5 );
 
-		$this->assertEquals( date( 'd/m/y' ), date( 'd/m/y', $runner->get_last_run() ) );
+		self::assertEqualsWithDelta( time(), $runner->get_last_run(), 5 );
 
-		$this->assertEquals( date( 'd/m/y', \strtotime( '+1 day' ) ), date( 'd/m/y', wp_next_scheduled( 'runner-test' ) ) );
-		$this->assertEquals( date( 'd/m/y', \strtotime( '+1 day' ) ), date( 'd/m/y', $runner->get_next_run() ) );
+		self::assertEqualsWithDelta( time() + DAY_IN_SECONDS, wp_next_scheduled( 'runner-test' ), 5 );
+		self::assertEqualsWithDelta( time() + DAY_IN_SECONDS, $runner->get_next_run(), 5 );
 	}
 
 
