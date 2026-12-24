@@ -8,12 +8,13 @@ nav_order: 15
 
 ## Overview
 
-The REST API module provides fluent builders for route registration, request argument schemas, resource schemas, initial-data serialization, and registering WordPress Abilities API abilities and categories. It is aimed at WordPress REST and Abilities API integrations that want typed, composable configuration objects.
+The REST API module provides fluent builders for route and field registration, request argument schemas, resource schemas, initial-data serialization, and registering WordPress Abilities API abilities and categories. It is aimed at WordPress REST and Abilities API integrations that want typed, composable configuration objects.
 
 ## Types in this module
 
 - `Lipe\Lib\Rest_Api\Arguments_Schema`
 - `Lipe\Lib\Rest_Api\Initial_Data`
+- `Lipe\Lib\Rest_Api\Register_Rest_Field`
 - `Lipe\Lib\Rest_Api\Register_Rest_Route`
 - `Lipe\Lib\Rest_Api\Register_Rest_Route\Method`
 - `Lipe\Lib\Rest_Api\Resource_Schema`
@@ -32,6 +33,41 @@ The REST API module provides fluent builders for route registration, request arg
 - `Lipe\Lib\Rest_Api\Schema\StringType`
 - `Lipe\Lib\Rest_Api\Schema\Type`
 - `Lipe\Lib\Rest_Api\Schema\TypeRules` (interface)
+
+## `Register_Rest_Field`
+
+Fluent wrapper around `register_rest_field()` that adds a field to an existing REST resource.
+
+### Key public methods
+
+- `public function __construct(array $existing)`
+- `public function get_callback(\Closure $callback): static`
+- `public function update_callback(\Closure $callback): static`
+- `public function schema(Resource_Prop $schema): static`
+- `public function get_args(): array`
+
+### Example
+
+```php
+<?php
+use Lipe\Lib\Rest_Api\Register_Rest_Field;
+use Lipe\Lib\Rest_Api\Resource_Schema;
+use Lipe\Lib\Rest_Api\Schema\Resource_Prop;
+
+$schema = new Resource_Prop([]);
+$schema->description('Subtitle of the book.')
+    ->context([Resource_Schema::CONTEXT_VIEW, Resource_Schema::CONTEXT_EDIT])
+    ->type()->string();
+
+$field = new Register_Rest_Field([]);
+$field->get_callback(fn(array $data): string => get_post_meta($data['id'], 'subtitle', true))
+    ->update_callback(function(string $value, \WP_Post $post): void {
+        update_post_meta($post->ID, 'subtitle', $value);
+    })
+    ->schema($schema);
+
+register_rest_field('book', 'subtitle', $field->get_args());
+```
 
 ## `Register_Rest_Route`
 

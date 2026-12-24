@@ -39,6 +39,7 @@ are not listed below; see the parent module's documentation for usage.
 | `Lipe\Lib\Query\Get_Posts` | `get_posts` | [Query](modules/query/) | Build args for `get_posts` with typed setters for post type, status, ordering, and pagination. |
 | `Lipe\Lib\Query\Query_Args` | `WP_Query` | [Query](modules/query/) | Build a full `WP_Query` arg set, including date, meta, and taxonomy clause sub-builders. |
 | `Lipe\Lib\Rest_Api\Arguments_Schema` | `register_rest_route` (`args` key) | [REST API](modules/rest-api/) | Build the per-argument schema for a REST route. |
+| `Lipe\Lib\Rest_Api\Register_Rest_Field` | `register_rest_field` | [REST API](modules/rest-api/) | Add a field to an existing REST resource with get and update callbacks and schema. |
 | `Lipe\Lib\Rest_Api\Register_Rest_Route` | `register_rest_route` | [REST API](modules/rest-api/) | Register a REST route with namespace, methods, permission callback, args, and schema. |
 | `Lipe\Lib\Rest_Api\Resource_Schema` | `register_rest_route` (`schema` key) | [REST API](modules/rest-api/) | Build the REST resource schema returned for a route. |
 | `Lipe\Lib\Rest_Api\Wp_Register_Ability` | `wp_register_ability` | [REST API](modules/rest-api/) | Register an Abilities API ability with input/output schema and callback. |
