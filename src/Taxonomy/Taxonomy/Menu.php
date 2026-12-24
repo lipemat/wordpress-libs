@@ -120,6 +120,7 @@ class Menu {
 	/**
 	 * Get the URL of to edit this taxonomy.
 	 *
+	 * @phpstan-return non-falsy-string
 	 * @return string
 	 */
 	protected function get_edit_url(): string {

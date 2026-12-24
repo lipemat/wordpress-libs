@@ -82,6 +82,27 @@ class Translate_Test extends \WP_UnitTestCase {
 	}
 
 
+	public function test_delete_value_numeric_string_id(): void {
+		$post_id = self::factory()->post->create();
+		update_post_meta( $post_id, 'meta/string-id/dmv', 'value' );
+		$this->assertSame( 'value', get_post_meta( $post_id, 'meta/string-id/dmv', true ), 'The meta should exist before deleting.' );
+
+		Repo::in()->delete_value( (string) $post_id, 'meta/string-id/dmv', MetaType::POST );
+
+		$this->assertFalse( metadata_exists( 'post', $post_id, 'meta/string-id/dmv' ), 'A numeric string id should delete the meta.' );
+	}
+
+
+	public function test_delete_value_non_numeric_id(): void {
+		$post_id = self::factory()->post->create();
+		update_post_meta( $post_id, 'meta/bad-id/dmv', 'value' );
+
+		Repo::in()->delete_value( 'not-an-id', 'meta/bad-id/dmv', MetaType::POST );
+
+		$this->assertSame( 'value', get_post_meta( $post_id, 'meta/bad-id/dmv', true ) );
+	}
+
+
 	public function test_multiple_group_fields(): void {
 		$box = new Box( __METHOD__, [ 'post' ], 'Meal Data' );
 		$items = $box->group( 'multiple/group/items', 'Items', 'Item {#}' );

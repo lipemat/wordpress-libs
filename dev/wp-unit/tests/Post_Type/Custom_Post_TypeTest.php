@@ -190,6 +190,21 @@ class Custom_Post_TypeTest extends \WP_UnitTestCase {
 
 
 	/**
+	 * @param array<string, int>    $counts
+	 * @param array<string, string> $expected
+	 */
+	#[DataProvider( 'providerBulkMessages' )]
+	public function test_bulk_messages_use_labels( string $singular, string $plural, array $counts, array $expected, string $message ): void {
+		$cpt = new Post_Type( 'wp-unit-testing' );
+		$cpt->labels( $singular, $plural );
+
+		$messages = apply_filters( 'bulk_post_updated_messages', [], $counts );
+
+		$this->assertSame( $expected, $messages['wp-unit-testing'], $message );
+	}
+
+
+	/**
 	 * @return array<string, array{icon: string|Dashicons|AdminIcons, expected: string, message: string}>
 	 */
 	public static function providerMenuIcons(): array {
@@ -208,6 +223,91 @@ class Custom_Post_TypeTest extends \WP_UnitTestCase {
 				'icon'     => AdminIcons::PIN,
 				'expected' => 'core-admin/pin',
 				'message'  => 'Admin_Icons enum should resolve to its registered icon name.',
+			],
+		];
+	}
+
+
+	/**
+	 * @return array<string, array{singular: string, plural: string, counts: array<string, int>, expected: array<string, string>, message: string}>
+	 */
+	public static function providerBulkMessages(): array {
+		return [
+			'One Item'      => [
+				'singular' => 'Mouse',
+				'plural'   => 'Mice',
+				'counts'   => [
+					'updated'   => 1,
+					'locked'    => 1,
+					'deleted'   => 1,
+					'trashed'   => 1,
+					'untrashed' => 1,
+				],
+				'expected' => [
+					'updated'   => '%s Mouse updated.',
+					'locked'    => '%s Mouse not updated, somebody is editing it.',
+					'deleted'   => '%s Mouse permanently deleted.',
+					'trashed'   => '%s Mouse moved to the Trash.',
+					'untrashed' => '%s Mouse restored from the Trash.',
+				],
+				'message'  => 'A count of one should use the singular label.',
+			],
+			'Several Items' => [
+				'singular' => 'Mouse',
+				'plural'   => 'Mice',
+				'counts'   => [
+					'updated'   => 2,
+					'locked'    => 3,
+					'deleted'   => 11,
+					'trashed'   => 21,
+					'untrashed' => 1_000,
+				],
+				'expected' => [
+					'updated'   => '%s Mice updated.',
+					'locked'    => '%s Mice not updated, somebody is editing them.',
+					'deleted'   => '%s Mice permanently deleted.',
+					'trashed'   => '%s Mice moved to the Trash.',
+					'untrashed' => '%s Mice restored from the Trash.',
+				],
+				'message'  => 'Counts above one should use the plural label.',
+			],
+			'Mixed Counts'  => [
+				'singular' => 'Mouse',
+				'plural'   => 'Mice',
+				'counts'   => [
+					'updated'   => 0,
+					'locked'    => 1,
+					'deleted'   => 0,
+					'trashed'   => 1,
+					'untrashed' => 0,
+				],
+				'expected' => [
+					'updated'   => '%s Mice updated.',
+					'locked'    => '%s Mouse not updated, somebody is editing it.',
+					'deleted'   => '%s Mice permanently deleted.',
+					'trashed'   => '%s Mouse moved to the Trash.',
+					'untrashed' => '%s Mice restored from the Trash.',
+				],
+				'message'  => 'Each message should follow its own count, and zero is plural.',
+			],
+			'Percent Label' => [
+				'singular' => '100% %1$s Deal',
+				'plural'   => '100% %1$s Deals',
+				'counts'   => [
+					'updated'   => 1,
+					'locked'    => 2,
+					'deleted'   => 1,
+					'trashed'   => 2,
+					'untrashed' => 1,
+				],
+				'expected' => [
+					'updated'   => '%s 100% %1$s Deal updated.',
+					'locked'    => '%s 100% %1$s Deals not updated, somebody is editing them.',
+					'deleted'   => '%s 100% %1$s Deal permanently deleted.',
+					'trashed'   => '%s 100% %1$s Deals moved to the Trash.',
+					'untrashed' => '%s 100% %1$s Deal restored from the Trash.',
+				],
+				'message'  => 'Percent characters in a label should pass through unchanged.',
 			],
 		];
 	}

@@ -166,7 +166,7 @@ trait Translate {
 		if ( MetaType::OPTION === $meta_type ) {
 			cmb2_options( (string) $object_id )->remove( $key, true );
 		} else {
-			delete_metadata( $meta_type->value, (int) $object_id, $key );
+			delete_metadata( $meta_type->value, absint( $object_id ), $key );
 		}
 	}
 

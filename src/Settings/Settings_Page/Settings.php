@@ -23,6 +23,7 @@ interface Settings {
 	 *
 	 * Commonly `self::NAME` or `__CLASS__`.
 	 *
+	 * @phpstan-return non-falsy-string
 	 * @return string
 	 */
 	public function get_id(): string;

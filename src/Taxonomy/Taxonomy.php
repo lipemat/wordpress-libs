@@ -65,6 +65,7 @@ class Taxonomy {
 	/**
 	 * The taxonomy slug.
 	 *
+	 * @phpstan-var lowercase-string&non-falsy-string
 	 * @var string
 	 */
 	public readonly string $name;
@@ -103,6 +104,8 @@ class Taxonomy {
 
 	/**
 	 * Add hooks to register taxonomy.
+	 *
+	 * @phpstan-param lowercase-string&non-falsy-string $taxonomy
 	 *
 	 * @param string   $taxonomy   - Taxonomy Slug.
 	 * @param string[] $post_types - Post types to attach this taxonomy to.

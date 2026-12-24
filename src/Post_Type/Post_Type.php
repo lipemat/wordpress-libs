@@ -73,7 +73,7 @@ class Post_Type {
 	/**
 	 * The post type slug.
 	 *
-	 * @phpstan-var lowercase-string&non-empty-string
+	 * @phpstan-var lowercase-string&non-falsy-string
 	 * @var string
 	 */
 	public readonly string $name;
@@ -101,7 +101,7 @@ class Post_Type {
 	/**
 	 * Takes care of the necessary hook and registering.
 	 *
-	 * @phpstan-param lowercase-string&non-empty-string $post_type
+	 * @phpstan-param lowercase-string&non-falsy-string $post_type
 	 *
 	 * @formatter:off
 	 *
@@ -245,31 +245,31 @@ class Post_Type {
 		$plural = $this->labels()->get_label( Labels::NAME );
 
 		$bulk_messages[ $this->name ] = [
-			'updated'   => _n(
-				'%s ' . $single . ' updated.',
-				'%s ' . $plural . ' updated.',
+			'updated'   => \sprintf( _n(
+				'%%s %1$s updated.',
+				'%%s %2$s updated.',
 				$bulk_counts['updated']
-			),
-			'locked'    => _n(
-				'%s ' . $single . ' not updated, somebody is editing it.',
-				'%s ' . $plural . ' not updated, somebody is editing them.',
+			), $single, $plural ),
+			'locked'    => \sprintf( _n(
+				'%%s %1$s not updated, somebody is editing it.',
+				'%%s %2$s not updated, somebody is editing them.',
 				$bulk_counts['locked']
-			),
-			'deleted'   => _n(
-				'%s ' . $single . ' permanently deleted.',
-				'%s ' . $plural . ' permanently deleted.',
+			), $single, $plural ),
+			'deleted'   => \sprintf( _n(
+				'%%s %1$s permanently deleted.',
+				'%%s %2$s permanently deleted.',
 				$bulk_counts['deleted']
-			),
-			'trashed'   => _n(
-				'%s ' . $single . ' moved to the Trash.',
-				'%s ' . $plural . ' moved to the Trash.',
+			), $single, $plural ),
+			'trashed'   => \sprintf( _n(
+				'%%s %1$s moved to the Trash.',
+				'%%s %2$s moved to the Trash.',
 				$bulk_counts['trashed']
-			),
-			'untrashed' => _n(
-				'%s ' . $single . ' restored from the Trash.',
-				'%s ' . $plural . ' restored from the Trash.',
+			), $single, $plural ),
+			'untrashed' => \sprintf( _n(
+				'%%s %1$s restored from the Trash.',
+				'%%s %2$s restored from the Trash.',
 				$bulk_counts['untrashed']
-			),
+			), $single, $plural ),
 		];
 
 		return $bulk_messages;
