@@ -52,7 +52,7 @@ class Tabs {
 	/**
 	 * List of fields and their output.
 	 *
-	 * @var array<string, array<string>>
+	 * @var array<string, list<\Closure(): void>>
 	 */
 	protected array $fields_output = [];
 
@@ -91,18 +91,18 @@ class Tabs {
 		$this->cmb = $cmb;
 		$this->has_tabs = true;
 
-		$tab_style = $cmb->prop( 'tab_style' );
+		$tab_style = (string) $cmb->prop( 'tab_style', self::STYLE_VERTICAL );
 		$classes = new Class_Names( [
 			'cmb-tabs',
 			'clearfix',
-			'cmb-tabs-' . $tab_style => null !== $tab_style,
+			'cmb-tabs-' . $tab_style => '' !== $tab_style,
 		] );
 
 		Scripts::in()->enqueue_script( ScriptHandles::ADMIN );
 		Scripts::in()->enqueue_style( StyleHandles::TABS );
 
 		?>
-	<div class="<?= esc_attr( (string) $classes ) ?>">
+		<div class="<?= esc_attr( (string) $classes ) ?>">
 		<input name="_wp_http_referer" value="<?= esc_url( Url::in()->get_current_url() ) ?>" type="hidden" />
 		<?php
 	}
@@ -136,33 +136,35 @@ class Tabs {
 	 */
 	public function render_nav( string $cmb_id, int|string $object_id, string $object_type, \CMB2 $cmb ): void {
 		$tabs = $cmb->prop( 'tabs' );
-		if ( \is_array( $tabs ) && [] !== $tabs ) {
-			\printf(
-				'<ul class="cmb-tab-nav" data-js="%s" data-field="%s">',
+		if ( ! \is_array( $tabs ) || [] === $tabs ) {
+			return;
+		}
+
+		\printf(
+			'<ul class="cmb-tab-nav" data-js="%s" data-field="%s">',
 				esc_attr( self::DATA_JS ),
-				esc_attr( self::TAB_FIELD )
-			);
+			esc_attr( self::TAB_FIELD )
+		);
 
-			$requested = Url::in()->get_query_arg( Url::in()->get_current_url(), self::TAB_FIELD );
-			$active_nav = \is_string( $requested ) && isset( $tabs[ $requested ] ) ? $requested : (string) \array_key_first( $tabs );
+		$requested = Url::in()->get_query_arg( Url::in()->get_current_url(), self::TAB_FIELD );
+		$active_nav = \is_string( $requested ) && isset( $tabs[ $requested ] ) ? $requested : (string) \array_key_first( $tabs );
 
-			foreach ( $tabs as $key => $label ) {
-				$class = "cmb-tab-$key";
-				if ( $key === $active_nav ) {
-					$class .= ' cmb-tab-active';
-					$this->active_panel = $key;
-				}
-
-				\printf(
-					'<li class="%s" data-panel="%s"><a href="#"><span>%s</span></a></li>',
-					esc_attr( $class ),
-					esc_attr( $key ),
-					esc_html( $label )
-				);
+		foreach ( $tabs as $key => $label ) {
+			$class = "cmb-tab-$key";
+			if ( $key === $active_nav ) {
+				$class .= ' cmb-tab-active';
+				$this->active_panel = $key;
 			}
 
-			echo '</ul>';
+			\printf(
+				'<li class="%s" data-panel="%s"><a href="#"><span>%s</span></a></li>',
+				esc_attr( $class ),
+				esc_attr( $key ),
+				esc_html( $label )
+			);
 		}
+
+		echo '</ul>';
 	}
 
 
@@ -197,16 +199,21 @@ class Tabs {
 	 * @return void
 	 */
 	public function render_field( array $field_args, \CMB2_Field $field ): void {
-		\ob_start();
-		if ( isset( $field_args['tab_content_cb'] ) && \is_callable( $field_args['tab_content_cb'] ) ) {
-			$field_args['tab_content_cb']( $field_args, $field );
-		} elseif ( 'group' === $field_args['type'] ) {
-			$this->cmb->render_group_callback( $field_args, $field );
-		} else {
-			$field->render_field_callback();
+		$render_cb = function() use ( $field_args, $field ): void {
+			if ( isset( $field_args['tab_content_cb'] ) && \is_callable( $field_args['tab_content_cb'] ) ) {
+				$field_args['tab_content_cb']( $field_args, $field );
+			} elseif ( 'group' === $field_args['type'] ) {
+				$this->cmb->render_group_callback( $field_args, $field );
+			} else {
+				$field->render_field_callback();
+			}
+		};
+
+		if ( $this->has_tabs && isset( $field_args['tab'] ) ) {
+			$this->fields_output[ (string) $field_args['tab'] ][] = $render_cb;
+			return;
 		}
-		$output = (string) \ob_get_clean();
-		echo $this->capture_fields( $output, $field_args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Field markup is escaped by CMB2.
+		$render_cb();
 	}
 
 
@@ -225,38 +232,30 @@ class Tabs {
 			return;
 		}
 
-		echo '<div class="', esc_attr( $cmb->box_classes() ), '">
-					<div id="cmb2-metabox-', sanitize_html_class( $cmb_id ), '" class="cmb2-metabox cmb-field-list">';
-
-		foreach ( $this->fields_output as $tab => $fields ) {
-			$active_panel = $this->active_panel === $tab ? 'show' : '';
-			echo '<div class="' . esc_attr( $active_panel ) . ' cmb-tab-panel cmb2-metabox cmb-tab-panel-' . esc_attr( $tab ) . '">';
-			echo \implode( '', $fields ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Field markup is escaped by CMB2.
-			echo '</div>';
-		}
-
-		echo '</div></div>';
-	}
-
-
-	/**
-	 * Capture the fields output.
-	 *
-	 * @param string               $output     - The field output.
-	 * @param array<string, mixed> $field_args - The field args.
-	 *
-	 * @return string
-	 */
-	public function capture_fields( string $output, array $field_args ): string {
-		if ( ! $this->has_tabs || ! isset( $field_args['tab'] ) ) {
-			return $output;
-		}
-
-		$tab = (string) $field_args['tab'];
-		if ( ! isset( $this->fields_output[ $tab ] ) ) {
-			$this->fields_output[ $tab ] = [];
-		}
-		$this->fields_output[ $tab ][] = $output;
-		return '';
+		?>
+		<div class="<?= esc_attr( $cmb->box_classes() ) ?>">
+			<div id="cmb2-metabox-<?= sanitize_html_class( $cmb_id ) ?>" class="cmb2-metabox cmb-field-list">
+				<?php
+				foreach ( $this->fields_output as $tab => $fields ) {
+					$class = new Class_Names( [
+						'show' => $this->active_panel === $tab,
+						'cmb-tab-panel',
+						'cmb2-metabox',
+						'cmb-tab-panel-' . $tab,
+					] );
+					?>
+					<div class="<?= esc_attr( (string) $class ) ?>">
+						<?php
+						foreach ( $fields as $render_cb ) {
+							$render_cb();
+						}
+						?>
+					</div>
+					<?php
+				}
+				?>
+			</div>
+		</div>
+		<?php
 	}
 }

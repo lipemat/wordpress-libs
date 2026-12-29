@@ -354,7 +354,7 @@ class Box {
 	 * @phpstan-var Tabs::STYLE_* $layout
 	 * @var string
 	 */
-	protected(set) string $tab_style = 'vertical';
+	protected(set) string $tab_style = Tabs::STYLE_VERTICAL;
 
 	/**
 	 * The type of CMB2 box.
@@ -765,6 +765,7 @@ class Box {
 	 */
 	public function tabs( array $tabs ): void {
 		$this->tabs = $tabs;
+		Tabs::init_once();
 	}
 
 
