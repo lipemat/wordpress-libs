@@ -1,10 +1,10 @@
 .clearfix:after {
-	visibility: hidden;
+	clear: both;
+	content: ' ';
 	display: block;
 	font-size: 0;
-	content: ' ';
-	clear: both;
 	height: 0;
+	visibility: hidden;
 }
 
 .clearfix {
@@ -64,7 +64,7 @@ Base style
 }
 
 .cmb-tab-panel .checkbox-compact {
-	padding: 10px 2% 10px !important;
+	padding: 10px 2% !important;
 }
 
 .cmb-tabs .cmb-add-row {
@@ -93,15 +93,14 @@ CMB2 Tabs
 
 .cmb-tabs ul.cmb-tab-nav {
 	background-color: #fafafa;
-	-webkit-box-sizing: border-box;
 	box-sizing: border-box;
 	display: block;
+	float: left;
 	line-height: 1em;
 	margin: 0;
 	padding: 0;
 	position: relative;
 	width: 20%;
-	float: left;
 }
 
 .cmb2-options-page .cmb-tabs-vertical ul.cmb-tab-nav {
@@ -122,31 +121,21 @@ CMB2 Tabs
 }
 
 .cmb-tabs ul.cmb-tab-nav li a {
-	border-right: 1px solid #eee;
+	align-items: center;
 	border-left: 2px solid #fafafa;
-	-webkit-box-shadow: none;
+	border-right: 1px solid #eee;
 	box-shadow: none;
-	display: block;
+	display: flex;
+	font-weight: 600;
 	line-height: 20px;
 	margin: 0;
 	padding: 10px;
 	text-decoration: none;
-	display: -webkit-box;
-	display: -ms-flexbox;
-	display: flex;
-	-webkit-box-align: center;
-	-ms-flex-align: center;
-	align-items: center;
-	font-weight: 600;
 }
 
 .cmb-tabs ul.cmb-tab-nav li i {
-	display: -webkit-box;
-	display: -ms-flexbox;
-	display: flex;
-	-webkit-box-align: center;
-	-ms-flex-align: center;
 	align-items: center;
+	display: flex;
 }
 
 .cmb-tabs ul.cmb-tab-nav li i,
@@ -155,16 +144,16 @@ CMB2 Tabs
 }
 
 .cmb-tabs ul.cmb-tab-nav li a {
-	color: #555;
 	border: 1px solid transparent;
+	color: #555;
 }
 
 .cmb-tabs ul.cmb-tab-nav li.cmb-tab-active a {
 	background-color: #fff;
-	position: relative;
 	border: 1px solid #eee;
 	border-left: 3px solid #00a0d2;
 	border-right-color: #fff;
+	position: relative;
 }
 
 .cmb-tabs ul.cmb-tab-nav li:first-of-type.cmb-tab-active a {
@@ -172,12 +161,11 @@ CMB2 Tabs
 }
 
 .cmb-tabs .cmb-tabs-panel {
-	-webkit-box-sizing: border-box;
 	box-sizing: border-box;
 	color: #555;
 	display: none !important;
-	width: 80%;
 	padding: 0;
+	width: 80%;
 }
 
 .cmb-tabs .cmb-tabs-panel.cmb2-wrap-tabs {
@@ -200,9 +188,8 @@ CMB2 Tabs
 
 .cmb-tabs .cmb-th,
 .cmb-tabs .cmb-td {
-	padding: 10px 2%;
-	-webkit-box-sizing: border-box;
 	box-sizing: border-box;
+	padding: 10px 2%;
 }
 
 .cmb2-options-page .cmb-tabs .cmb-td {
@@ -231,11 +218,11 @@ CMB2 Tabs
 Horizontal Tabs
 --------------------------------------------------------------*/
 .cmb-tabs.cmb-tabs-horizontal ul.cmb-tab-nav {
-	width: 100%;
-	float: none;
 	background-color: #fafafa;
 	border-right: medium none;
+	float: none;
 	padding: 0;
+	width: 100%;
 }
 
 .cmb2-options-page .cmb-tabs .cmb2-metabox > .cmb-row {
@@ -243,15 +230,15 @@ Horizontal Tabs
 }
 
 .cmb2-options-page .cmb-tabs.cmb-tabs-horizontal ul.cmb-tab-nav {
+	border-bottom: none;
 	margin-bottom: -8px;
 	padding: 0 0 0 0;
-	border-bottom: none;
 }
 
 .cmb-tabs.cmb-tabs-horizontal .cmb-tab-nav li {
 	background: #ebebeb none repeat scroll 0 0;
-	margin: 0 5px -1px 5px;
 	display: inline-block;
+	margin: 0 5px -1px 5px;
 }
 
 .cmb-tabs.cmb-tabs-horizontal .cmb-tab-nav li:first-of-type {
@@ -275,10 +262,10 @@ Horizontal Tabs
 }
 
 .cmb-tabs.cmb-tabs-horizontal ul.cmb-tab-nav li a {
-	padding: 8px 12px;
 	background-color: #fafafa;
 	border: none;
 	border-bottom: 1px solid #dedede;
+	padding: 8px 12px;
 }
 
 .cmb2-options-page .cmb-tabs.cmb-tabs-horizontal ul.cmb-tab-nav li a {
@@ -287,10 +274,9 @@ Horizontal Tabs
 
 .cmb-tabs.cmb-tabs-horizontal ul.cmb-tab-nav li.cmb-tab-active a {
 	background-color: #fff;
-	border-color: #fff;
 	border: none;
-	border-top: 2px solid #00a0d2;
 	border-bottom: 1px solid #fff;
+	border-top: 2px solid #00a0d2;
 }
 
 .cmb2-options-page .cmb-tabs.cmb-tabs-horizontal ul.cmb-tab-nav li.cmb-tab-active a {
@@ -316,18 +302,18 @@ Media Query
 
 	.cmb-tabs ul.cmb-tab-nav li i,
 	.cmb-tabs ul.cmb-tab-nav li img {
-		padding: 0;
-		margin: 0 auto;
-		text-align: center;
 		display: block;
+		margin: 0 auto;
 		max-width: 25px;
+		padding: 0;
+		text-align: center;
 	}
 
 	.cmb-tabs ul.cmb-tab-nav li span {
+		display: none;
 		padding: 10px;
 		position: relative;
 		text-indent: -999px;
-		display: none;
 	}
 }
 
