@@ -7,7 +7,7 @@
 #
 # @uses Global PHP version as different projects have different requirements.
 #
-# @version 5.3.0
+# @version 5.4.0
 #
 #####################################################################################
 
@@ -124,6 +124,21 @@ function php_stan() {
         echo "${YELLOW}[pre-commit]${GREEN} PHP Stan Passed!${RESET_COLOR}"
 }
 php_stan &
+
+function js_tests() {
+    if [[ "$RESOURCE_FILES" ]]; then
+        echo "${YELLOW}[pre-commit]${BLUE} Running JS Tests... ${WHITE}"
+        OUTPUT=$(yarn run test 2>&1)
+        if [[ $? != 0 ]]; then
+            echo
+            echo "${BLUE}JS Tests failed. Fix the error before commit!"
+            echo "${RED}$OUTPUT"
+            exit_reset_colors
+        fi
+        echo "${YELLOW}[pre-commit]${GREEN} JS Tests Passed!${RESET_COLOR}"
+    fi
+}
+js_tests &
 
 function js_lint() {
     if [[ "$RESOURCE_FILES" ]]; then

@@ -25,6 +25,7 @@
 .stylelintrc export-ignore
 .yarn export-ignore
 .yarnrc.yml export-ignore
+/js/jest export-ignore
 /js/src export-ignore
 config export-ignore
 package.json export-ignore

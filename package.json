@@ -16,7 +16,8 @@
     "postinstall": "lipemat-js-boilerplate fix-pnp",
     "start": "node -e \"console.error('`yarn lipemat-js-boilerplate start` may be called, but be sure to `dist` before committing.')\"",
     "dangerous-start": "lipemat-js-boilerplate start & yarn start-sass",
-    "start-sass": "sass --watch ./css/ --style compressed"
+    "start-sass": "sass --watch ./css/ --style compressed",
+    "test": "jest --config=js/jest/jest.config.ts"
   },
   "certificates": {
     "cert": "./dev/certs/localhost.crt",
@@ -32,6 +33,7 @@
     "@lipemat/js-boilerplate-gutenberg": "^5.0.0",
     "@lipemat/js-boilerplate-shared": "^1.1.1",
     "@lipemat/stylelint-config": "^2.3.0",
+    "@types/jest": "30.0.0",
     "@types/jquery": "3.5.34",
     "@types/lipemat__js-boilerplate": "github:lipemat/types-js-boilerplate#semver:^3",
     "@types/node": "22.19.15",
@@ -39,6 +41,7 @@
     "@types/react-dom": "18.3.7",
     "@types/webpack-env": "1.18.8",
     "eslint": "9.39.4",
+    "jest": "30.4.2",
     "stylelint": "14.16.1",
     "ts-node": "10.9.2",
     "typescript": "5.9.3"
