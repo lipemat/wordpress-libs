@@ -13,16 +13,21 @@ phpunit -c dev/wp-unit/phpunit.xml.dist                   # full test suite
 phpunit -c dev/wp-unit/phpunit.xml.dist <path/to/Test.php> # single test file
 ```
 
-Tests require the WP unit-test framework. Set `WP_UNIT_DIR` to the path of the framework or create `dev/wp-unit/local-config.php` (see `dev/wp-unit/default-local-config.php` for the template). DB credentials are read from environment variables `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `WP_LIBS_DB_PASS`.
+Before writing, running, or debugging PHP tests, read [testing.md](.github/agents-sections/testing.md): environment config, helpers, and conventions.
 
 **JS/TS/CSS**
 ```bash
 yarn lint    # ESLint + Stylelint
 yarn test    # Jest
 yarn dist    # production build
+yarn browserslist # list supported browsers
 ```
 
 Uses Yarn 4 (Berry). Run all JS commands with `yarn`, not `npm`.
+
+Before changing anything in `js/`, `css/`, or `config/`, read [frontend.md](.github/agents-sections/frontend.md): entry points, PHP asset handles, Jest, and the committed production build.
+
+**Pre-commit hook** (`dev/git-hooks/pre-commit`) runs PHPUnit and PHPStan on every commit, PHPCS when PHP changed, and Jest plus linters when JS/TS/PCSS changed.
 
 ---
 
@@ -45,15 +50,8 @@ Each top-level directory under `src/` is one module (e.g. `Api`, `Post_Type`, `R
 
 ### PHP
 
-- Every file must begin with `declare(strict_types=1);` (enforced by PHPStan).
-- Fully qualify native PHP functions with `\` (e.g. `\array_map`, `\is_string`); user-defined and WordPress functions are **not** prefixed.
-- Prefer `use` imports over fully-qualified class names; do not `use`-import global functions or classes.
-- PHPStan level 8 with `noExtends: true`. Only the classes listed in `phpstan.neon.dist` under `allowedToBeExtended` may be subclassed.
+- PHPStan only analyzes traits which a class uses. Add new object traits (e.g. `Post_Object_Trait`) to `dev/stubs/Traitor.php`.
 - All globals (hooks, functions, namespaces) must use the `lipe/lib` or `Lipe\Lib` prefix (enforced by PHPCS). Text domain is `lipe`.
-- Use `isset` and `[] ===` instead of `empty`.
-- Arrow functions for filter callbacks in service providers; anonymous functions (not arrow functions) for `array_map` / `array_filter`.
-- Use first-class callable syntax for method callbacks (`$this->method(...)` not `[$this, 'method']`).
-- `@phpstan-type` names are CONSTANT_CASE; array shapes are formatted with one key per line.
 
 ### Fluent Args
 
@@ -68,22 +66,10 @@ $posts = new WP_Query( $args->get_args() );
 
 Sub-builders for nested clauses (date, meta, tax) are attached to the parent via `$this->clauses` and flattened on `get_args()`.
 
-### Testing
-
-- Test classes extend `\WP_UnitTestCase` (not `PHPUnit\Framework\TestCase`).
-- The environment is multisite with two blogs pre-created.
-- Use `\Lipe\WP_Unit\Utils\PrivateAccess::in()->call_private_method()` and `->get_private_property()` to access private/protected members.
-- Use `tests_reset_container()` in `tearDown` when classes that use the container are modified.
-- WordPress filters/actions reset automatically between tests.
-- Classes that use the container are automatically reset between tests.
-- Use `#[DataProvider('methodName')]` (PHP 8 attribute); provider methods are `public static` with kebab-case keyed arrays.
-- Use `assertSame` over `assertEquals`.
-
 ### Documentation
 
 When adding or modifying a class in `src/`, update the corresponding `docs/modules/<slug>.md`. The `update-docs` Copilot skill automates this. Only public methods are documented; sub-directory classes roll up into the parent module doc.
 
-### Yarn Production Build
+### Releases
 
-The `dist/` build is commited to Git so it may be consumed directly from composer.
-- If any file in `src/` is modified, run `yarn dist` and commit the changed files in `dist/`.
+Work lands on `develop`. A release commits the new number to `VERSION` (also the cache-busting version of enqueued assets) as `Bump to X.Y.Z`, fast-forwards `master`, and pushes an annotated `X.Y.Z` tag, which triggers the GitHub release workflow.
