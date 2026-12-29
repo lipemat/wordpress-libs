@@ -7,6 +7,11 @@
 
 $root = dirname( __DIR__, 8 );
 
+// Use in-memory object cache if available.
+if ( ! \defined( 'OBJECT_CACHE_HANDLER' ) && \file_exists( \dirname( __DIR__, 3 ) . '/mu-plugins/src/Cache/In_Memory_Store.php' ) ) {
+	\define( 'OBJECT_CACHE_HANDLER', 'in-memory.php' );
+}
+
 define( 'BOOTSTRAP', 'E:/SVN/wp-unit/includes/bootstrap.php' );
 define( 'DB_HOST', 'localhost' );
 define( 'DB_NAME', 'wordpress' );
