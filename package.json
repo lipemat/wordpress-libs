@@ -11,11 +11,11 @@
   "scripts": {
     "analyze": "lipemat-js-boilerplate analyze",
     "browserslist": "lipemat-js-boilerplate browserslist",
-    "dist": "lipemat-js-boilerplate dist",
+    "dist": "lipemat-js-boilerplate dist && sass ./css/ --style compressed",
     "lint": "lipemat-js-boilerplate lint && stylelint js/src/**/*.pcss --fix --cache",
     "postinstall": "lipemat-js-boilerplate fix-pnp",
     "start": "node -e \"console.error('`yarn lipemat-js-boilerplate start` may be called, but be sure to `dist` before committing.')\"",
-    "dangerous-start": "lipemat-js-boilerplate start",
+    "dangerous-start": "lipemat-js-boilerplate start & yarn start-sass",
     "start-sass": "sass --watch ./css/ --style compressed"
   },
   "certificates": {
