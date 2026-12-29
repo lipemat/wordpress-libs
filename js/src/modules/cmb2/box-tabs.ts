@@ -8,14 +8,12 @@ import {ADMIN} from '../../config';
  */
 function updateReferer( panel: string ): void {
 	try {
-		const redirects = document.querySelectorAll<HTMLInputElement>( '[name="_wp_http_referer"]' );
-		if ( redirects.length > 0 ) {
-			const url = new URL( redirects[ 0 ].value );
+		document.querySelectorAll<HTMLInputElement>( '[name="_wp_http_referer"]' ).forEach( redirect => {
+			// Core's `wp_referer_field()` outputs a root-relative URL.
+			const url = new URL( redirect.value, window.location.origin );
 			url.searchParams.set( ADMIN.cmb2BoxTabs.field, panel );
-			redirects.forEach( redirect => {
-				redirect.value = url.toString();
-			} );
-		}
+			redirect.value = url.toString();
+		} );
 	} catch ( error ) {
 		console.error( error );
 	}
