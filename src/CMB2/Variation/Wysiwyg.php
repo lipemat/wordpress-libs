@@ -47,4 +47,17 @@ class Wysiwyg extends Text {
 		$this->options = $options;
 		return $this;
 	}
+
+
+	/**
+	 * Wysiwyg fields do not support required fields.
+	 *
+	 * @throws \LogicException - When called.
+	 *
+	 * @return never
+	 */
+	public function required(): never {
+		/* translators: {field id} */
+		throw new \LogicException( \sprintf( esc_html__( 'Wysiwyg fields do not support required fields. %s', 'lipe' ), esc_html( $this->id ) ) . '.' );
+	}
 }
