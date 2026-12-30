@@ -1,18 +1,18 @@
 {
   "admin.js": {
     "src": "admin.js",
-    "integrity": "sha384-I2seTlIZkgytmtEzCJSTnQFWGises05GNRcgN744L98zse7w4BBdZWgyT08CmerP",
-    "hash": "f2d1e34e98563d5fe8c7"
+    "integrity": "sha384-wzl8NKruRxBs0cl73QcRt9Z9vYtzESeLSLki4rmOnuK3BJpQetlZvLxkuV9Rozfr",
+    "hash": "6ebd646258fd75d1e058"
   },
   "admin.js.br": {
     "src": "admin.js.br",
-    "integrity": "sha384-04c10v3Qnb8NONE1ndHy0F4EP+RBFRFnpfgyH5ojfSTmSWzQ5Qpu80i+wA9TnGfw",
-    "hash": "27e0d6a62a686698315e"
+    "integrity": "sha384-AxC0phtlerCLihg4fWfxfGqVQaW2HkfuUghLEwpygccaD67UHDF06wWIGwM3mbhA",
+    "hash": "db2f00d809a218247f5e"
   },
   "admin.js.map": {
     "src": "admin.js.map",
-    "integrity": "sha384-W7/iuW3vSXMdzDhRWZTIviPOoZbKOJItvA4XbRTmSjxNim0yFiLS4iAVHOqUgrT6",
-    "hash": "fdabaf5c308686c226dd"
+    "integrity": "sha384-TNLtpVGS2NVh728adJKvrH+DkLokruuddPam4OBGAU4Jkfawi8xiu7AqT8L0PCBF",
+    "hash": "3f1e05972a394cec37a9"
   },
   "block-editor.js": {
     "src": "block-editor.js",

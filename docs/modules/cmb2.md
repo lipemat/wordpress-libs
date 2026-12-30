@@ -101,8 +101,16 @@ Represents a single CMB2 field and exposes shared field configuration for column
 - `public function delete_cb(\Closure $callback): static`
 - `public function readonly(): static`
 - `public function disabled(): static`
+- `public function required(): static`
 - `public static function from(Field $field, Box $box): static`
 - `public static function factory(string $id, string $name, Box $box, ?Group $group = null): static`
+
+`required()` relies on the browser's own validation, which blocks the save and shows a message on the field. It works on options pages, posts using the classic editor, the term and comment edit screens, and front-end forms. It has no effect on:
+
+- The term add screen, which saves using AJAX.
+- The user add, edit, and profile screens, which turn off browser validation.
+- Posts using the block editor, which saves meta boxes in the background.
+- WYSIWYG fields on any screen, because CMB2 does not pass the attribute to the editor.
 
 ## `Group`
 
@@ -229,6 +237,14 @@ Singleton that renders tabbed meta boxes. Hooked automatically the first time `B
 - `public function render_field(array $field_args, \CMB2_Field $field): void`
 - `public function show_panels(string $cmb_id, int|string $object_id, string $object_type, \CMB2 $cmb): void`
 - `public function capture_fields(string $output, array $field_args): string`
+
+When the browser blocks a save because of an invalid field, the tab holding the field is shown so the browser can focus the field and display its message.
+
+- If the active tab has an invalid field, it stays active.
+- Otherwise, the first tab with an invalid field is shown, in the order the tabs were added.
+- Each tabbed box on the screen switches on its own.
+
+This covers every rule the browser validates, such as `required`, `pattern`, and `type="url"`, on the same screens as [`Field::required()`](#field).
 
 ### Example
 

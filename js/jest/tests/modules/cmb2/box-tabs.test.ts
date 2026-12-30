@@ -1,30 +1,62 @@
 const ACTIVE_TAB_ARG = 'lipe%2Flib%2Fcmb2%2Fbox%2Ftabs%2Factive-tab';
 
+type Panel = {
+	id: string;
+	fields: HTMLElement[];
+};
+
 /**
  * Render a tabbed box the way `Tabs.php` does, then load the module,
  * which attaches its listeners on import.
  */
 function renderTabs( referers: string[] ): void {
-	const nav = createElement( 'ul', 'cmb-tab-nav', [
-		createTab( 'one', 'cmb-tab-one cmb-tab-active' ),
-		createTab( 'two', 'cmb-tab-two' ),
-	] );
-	nav.dataset.js = 'lipe/lib/cmb2/box/tabs';
-
-	document.body.replaceChildren(
+	renderPage( [
 		...referers.map( createRefererField ),
-		createElement( 'div', 'cmb-tabs', [
-			nav,
-			createElement( 'div', 'cmb2-wrap-tabs', [
-				createElement( 'div', 'show cmb-tab-panel cmb-tab-panel-one' ),
-				createElement( 'div', 'cmb-tab-panel cmb-tab-panel-two' ),
-			] ),
-		] )
-	);
+		createBox( [ 'one', 'two' ], [ {id: 'one', fields: []}, {id: 'two', fields: []} ] ),
+	] );
+}
+
+/**
+ * Render tabbed boxes inside a form with a save button.
+ */
+function renderForm( children: HTMLElement[] ): void {
+	const save = createElement( 'button' );
+	save.type = 'submit';
+	const form = createElement( 'form', '', [ ...children, save ] );
+	form.addEventListener( 'submit', ev => ev.preventDefault() );
+	renderPage( [ form ] );
+}
+
+function renderPage( children: HTMLElement[] ): void {
+	document.body.replaceChildren( ...children );
 
 	jest.isolateModules( () => {
 		require( '../../../../src/modules/cmb2/box-tabs' );
 	} );
+}
+
+/**
+ * Tabs follow the order of `nav`, while panels follow their own order.
+ */
+function createBox( nav: string[], panels: Panel[], active: string = 'one' ): HTMLDivElement {
+	const list = createElement( 'ul', 'cmb-tab-nav', nav.map( id => {
+		return createTab( id, `cmb-tab-${id}${id === active ? ' cmb-tab-active' : ''}` );
+	} ) );
+	list.dataset.js = 'lipe/lib/cmb2/box/tabs';
+
+	return createElement( 'div', 'cmb-tabs', [
+		list,
+		createElement( 'div', 'cmb2-wrap-tabs', panels.map( ( {id, fields} ) => {
+			return createElement( 'div', `${id === active ? 'show ' : ''}cmb-tab-panel cmb-tab-panel-${id}`, fields );
+		} ) ),
+	] );
+}
+
+function createRequiredField( value: string = '' ): HTMLInputElement {
+	const field = createElement( 'input' );
+	field.required = true;
+	field.value = value;
+	return field;
 }
 
 function createElement<T extends keyof HTMLElementTagNameMap>( tag: T, className: string = '', children: HTMLElement[] = [] ): HTMLElementTagNameMap[T] {
@@ -60,6 +92,10 @@ function getReferers(): string[] {
 
 function clickTab( panel: string ): void {
 	document.querySelector<HTMLElement>( `[data-panel="${panel}"] span` )?.click();
+}
+
+function clickSave(): void {
+	document.querySelector<HTMLButtonElement>( 'button[type="submit"]' )?.click();
 }
 
 function getActiveTabs(): Array<string | undefined> {
@@ -147,5 +183,140 @@ describe( 'box-tabs', () => {
 		expect( consoleError ).not.toHaveBeenCalled();
 		expect( getActiveTabs() ).toEqual( [ 'two' ] );
 		expect( getVisiblePanels() ).toEqual( [ 'cmb-tab-panel cmb-tab-panel-two show' ] );
+	} );
+
+
+	it( 'shows only clicked panel among similar panel names', () => {
+		renderPage( [
+			createBox( [ 'one', 'two', 'two-more' ], [ {id: 'one', fields: []}, {id: 'two', fields: []}, {id: 'two-more', fields: []} ] ),
+		] );
+		expect( getVisiblePanels() ).toEqual( [ 'show cmb-tab-panel cmb-tab-panel-one' ] );
+
+		clickTab( 'two' );
+
+		expect( getVisiblePanels() ).toEqual( [ 'cmb-tab-panel cmb-tab-panel-two show' ] );
+	} );
+
+
+	describe( 'blocked save', () => {
+		it( 'switches to tab holding invalid field', () => {
+			renderForm( [
+				createBox( [ 'one', 'two' ], [
+					{id: 'one', fields: [ createRequiredField( 'filled' ) ]},
+					{id: 'two', fields: [ createRequiredField() ]},
+				] ),
+			] );
+			expect( getActiveTabs() ).toEqual( [ 'one' ] );
+
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'two' ] );
+			expect( getVisiblePanels() ).toEqual( [ 'cmb-tab-panel cmb-tab-panel-two show' ] );
+		} );
+
+
+		it( 'stays on active tab holding invalid field', () => {
+			renderForm( [
+				createBox( [ 'one', 'two', 'three' ], [
+					{id: 'one', fields: [ createRequiredField() ]},
+					{id: 'two', fields: [ createRequiredField() ]},
+					{id: 'three', fields: [ createRequiredField() ]},
+				], 'two' ),
+			] );
+
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'two' ] );
+			expect( getVisiblePanels() ).toEqual( [ 'show cmb-tab-panel cmb-tab-panel-two' ] );
+		} );
+
+
+		it( 'switches to first invalid tab in nav order', () => {
+			renderForm( [
+				createBox( [ 'one', 'three', 'two' ], [
+					{id: 'one', fields: []},
+					{id: 'two', fields: [ createRequiredField() ]},
+					{id: 'three', fields: [ createRequiredField(), createRequiredField() ]},
+				] ),
+			] );
+
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'three' ] );
+			expect( getVisiblePanels() ).toEqual( [ 'cmb-tab-panel cmb-tab-panel-three show' ] );
+		} );
+
+
+		it( 'distinguishes invalid tab from similar tab names', () => {
+			renderForm( [
+				createBox( [ 'one', 'two', 'two-more' ], [
+					{id: 'one', fields: []},
+					{id: 'two', fields: [ createRequiredField( 'filled' ) ]},
+					{id: 'two-more', fields: [ createRequiredField() ]},
+				] ),
+			] );
+
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'two-more' ] );
+		} );
+
+
+		it( 'switches each box on its own', () => {
+			renderForm( [
+				createBox( [ 'one', 'two' ], [ {id: 'one', fields: []}, {id: 'two', fields: [ createRequiredField() ]} ] ),
+				createBox( [ 'one', 'two' ], [ {id: 'one', fields: []}, {id: 'two', fields: [ createRequiredField( 'filled' ) ]} ] ),
+				createBox( [ 'one', 'two', 'three' ], [ {id: 'one', fields: []}, {id: 'two', fields: []}, {id: 'three', fields: [ createRequiredField() ]} ] ),
+			] );
+			expect( getActiveTabs() ).toEqual( [ 'one', 'one', 'one' ] );
+
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'two', 'one', 'three' ] );
+		} );
+
+
+		it( 'switches to tab holding invalid field added after load', () => {
+			renderForm( [
+				createBox( [ 'one', 'two' ], [ {id: 'one', fields: []}, {id: 'two', fields: []} ] ),
+			] );
+			clickSave();
+			expect( getActiveTabs() ).toEqual( [ 'one' ] );
+
+			document.querySelector( '.cmb-tab-panel-two' )?.append( createRequiredField() );
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'two' ] );
+		} );
+
+
+		it( 'ignores disabled fields', () => {
+			const disabled = createRequiredField( 'not a url' );
+			disabled.type = 'url';
+			disabled.disabled = true;
+			renderForm( [
+				createBox( [ 'one', 'two', 'three' ], [
+					{id: 'one', fields: []},
+					{id: 'two', fields: [ disabled ]},
+					{id: 'three', fields: [ createRequiredField() ]},
+				] ),
+			] );
+
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'three' ] );
+		} );
+
+
+		it( 'stores shown tab in referer field', () => {
+			renderForm( [
+				createRefererField( '/wp-admin/post.php?post=1' ),
+				createBox( [ 'one', 'two' ], [ {id: 'one', fields: []}, {id: 'two', fields: [ createRequiredField() ]} ] ),
+			] );
+
+			clickSave();
+
+			expect( getReferers() ).toEqual( [ `https://localhost/wp-admin/post.php?post=1&${ACTIVE_TAB_ARG}=two` ] );
+		} );
 	} );
 } );

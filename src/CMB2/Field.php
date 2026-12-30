@@ -546,11 +546,17 @@ class Field {
 
 
 	/**
-	 * Mark this field as 'required'
+	 * Mark this field as 'required'.
 	 *
-	 * @notice As of WP 5.1.1 this has no effect on meta box fields with
-	 *         Gutenberg enabled. Possibly will be changed in a future version
-	 *         of WP?
+	 * Enforced by the browser's own validation when the form is submitted.
+	 *
+	 * @notice Has no effect on these screens, which save without validating:
+	 *         - Term add.
+	 *         - User add, edit, and profile.
+	 *         - Posts using the block editor.
+	 *
+	 * @notice Has no effect on WYSIWYG fields because CMB2 does not pass
+	 *         the attribute to the editor.
 	 *
 	 * @return static
 	 */

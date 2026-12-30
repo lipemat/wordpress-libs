@@ -121,11 +121,9 @@ class File extends Field {
 
 
 	/**
-	 * Mark this field as 'required'
+	 * Mark this field as 'required'.
 	 *
-	 * @notice As of WP 5.1.1 this has no effect on meta box fields with
-	 *         Gutenberg enabled. Possibly will be changed in a future version
-	 *         of WP?
+	 * @see Field::required() - Lists the screens where this has no effect.
 	 *
 	 * @return static
 	 */
