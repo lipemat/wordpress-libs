@@ -806,13 +806,11 @@ class Field_Type {
 	 * @return Wysiwyg
 	 */
 	public function wysiwyg( array $mce_options = [] ): Wysiwyg {
-		$_args = [];
-		if ( [] !== $mce_options ) {
-			$_args['options'] = $mce_options;
-		}
 		$this->field = Wysiwyg::from( $this->field, $this->box );
-
-		return $this->field->set_args( Type::WYSIWYG, $_args, DataType::DEFAULT );
+		if ( [] !== $mce_options ) {
+			$this->field->options( $mce_options );
+		}
+		return $this->field->set_args( Type::WYSIWYG, [], DataType::DEFAULT );
 	}
 
 

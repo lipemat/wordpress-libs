@@ -32,4 +32,19 @@ class Wysiwyg extends Text {
 	 * @var  MCE_OPTIONS
 	 */
 	protected(set) array $options = [];
+
+
+	/**
+	 * Options for the TinyMCE editor.
+	 *
+	 * @phpstan-param MCE_OPTIONS $options
+	 *
+	 * @param array               $options - Standard WP mce options.
+	 *
+	 * @return static
+	 */
+	public function options( array $options ): static {
+		$this->options = $options;
+		return $this;
+	}
 }
