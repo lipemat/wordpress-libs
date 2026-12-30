@@ -140,6 +140,22 @@ function getClosed(): string[] {
 	return Array.from( document.querySelectorAll( '.postbox.closed' ) ).map( box => box.id );
 }
 
+/**
+ * One entry per marker, so a tab with two markers is listed twice.
+ */
+function getMarkedTabs(): Array<string | undefined> {
+	return getMarkers().map( marker => marker.closest( 'li' )?.dataset.panel );
+}
+
+function getMarkers(): Element[] {
+	return Array.from( document.querySelectorAll( '[aria-label="Has errors"]' ) );
+}
+
+function changeValue( field: HTMLInputElement, value: string, event: string = 'input' ): void {
+	field.value = value;
+	field.dispatchEvent( new Event( event, {bubbles: true} ) );
+}
+
 function getToggle( id: string ): HTMLButtonElement | null {
 	return document.querySelector<HTMLButtonElement>( `#${id} .handlediv` );
 }
@@ -154,6 +170,7 @@ describe( 'box-tabs', () => {
 
 	afterEach( () => {
 		consoleError.mockRestore();
+		jest.useRealTimers();
 		document.body.replaceChildren();
 	} );
 
@@ -519,6 +536,185 @@ describe( 'box-tabs', () => {
 
 			expect( getClosed() ).toEqual( [] );
 			expect( onClick ).not.toHaveBeenCalled();
+		} );
+	} );
+
+
+	describe( 'error markers', () => {
+		it( 'marks every tab holding invalid field once', () => {
+			renderForm( [
+				createBox( [ 'one', 'two', 'three', 'four' ], [
+					{id: 'one', fields: [ createRequiredField(), createRequiredField() ]},
+					{id: 'two', fields: [ createRequiredField( 'filled' ) ]},
+					{id: 'three', fields: [ createRequiredField(), createRequiredField() ]},
+					{id: 'four', fields: []},
+				] ),
+			] );
+			expect( getMarkedTabs() ).toEqual( [] );
+
+			clickSave();
+			expect( getActiveTabs() ).toEqual( [ 'one' ] );
+			expect( getMarkedTabs() ).toEqual( [ 'one', 'three' ] );
+
+			clickSave();
+			expect( getMarkedTabs() ).toEqual( [ 'one', 'three' ] );
+		} );
+
+
+		it( 'marks tab it switches to', () => {
+			renderForm( [
+				createBox( [ 'one', 'two' ], [ {id: 'one', fields: []}, {id: 'two', fields: [ createRequiredField() ]} ] ),
+			] );
+
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'two' ] );
+			expect( getMarkedTabs() ).toEqual( [ 'two' ] );
+		} );
+
+
+		it( 'marks each box on its own', () => {
+			renderForm( [
+				createBox( [ 'one' ], [ {id: 'one', fields: [ createRequiredField( 'filled' ) ]} ] ),
+				createBox( [ 'one', 'two' ], [ {id: 'one', fields: []}, {id: 'two', fields: [ createRequiredField() ]} ] ),
+			] );
+
+			clickSave();
+
+			expect( getMarkedTabs() ).toEqual( [ 'two' ] );
+		} );
+
+
+		it( 'follows label inside tab link', () => {
+			renderForm( [
+				createBox( [ 'one' ], [ {id: 'one', fields: [ createRequiredField() ]} ] ),
+			] );
+
+			clickSave();
+
+			const [ marker ] = getMarkers();
+			expect( marker?.getAttribute( 'role' ) ).toBe( 'img' );
+			expect( marker?.previousElementSibling ).toBe( document.querySelector( 'li > a > span' ) );
+		} );
+
+
+		it.each( [ 'input', 'change' ] )( 'adds no marker on %s before save', event => {
+			const field = createRequiredField( 'filled' );
+			renderForm( [ createBox( [ 'one' ], [ {id: 'one', fields: [ field ]} ] ) ] );
+
+			changeValue( field, '', event );
+			expect( getMarkedTabs() ).toEqual( [] );
+
+			clickSave();
+			expect( getMarkedTabs() ).toEqual( [ 'one' ] );
+		} );
+
+
+		it.each( [ 'input', 'change' ] )( 'clears marker on %s', event => {
+			const field = createRequiredField();
+			renderForm( [
+				createBox( [ 'one', 'two' ], [ {id: 'one', fields: [ field ]}, {id: 'two', fields: [ createRequiredField() ]} ] ),
+			] );
+			clickSave();
+			expect( getMarkedTabs() ).toEqual( [ 'one', 'two' ] );
+
+			changeValue( field, 'filled', event );
+
+			expect( getMarkedTabs() ).toEqual( [ 'two' ] );
+		} );
+
+
+		it( 'keeps marker until every field in tab is valid', () => {
+			const first = createRequiredField();
+			const second = createRequiredField();
+			second.type = 'url';
+			renderForm( [ createBox( [ 'one' ], [ {id: 'one', fields: [ first, second ]} ] ) ] );
+			clickSave();
+
+			changeValue( first, 'filled' );
+			expect( getMarkedTabs() ).toEqual( [ 'one' ] );
+
+			changeValue( second, 'not a url' );
+			expect( getMarkedTabs() ).toEqual( [ 'one' ] );
+
+			changeValue( second, 'https://example.com' );
+			expect( getMarkedTabs() ).toEqual( [] );
+		} );
+
+
+		it( 'returns cleared marker only on next save', () => {
+			const field = createRequiredField();
+			renderForm( [ createBox( [ 'one' ], [ {id: 'one', fields: [ field ]} ] ) ] );
+			clickSave();
+			changeValue( field, 'filled' );
+			expect( getMarkedTabs() ).toEqual( [] );
+
+			changeValue( field, '' );
+			expect( getMarkedTabs() ).toEqual( [] );
+
+			clickSave();
+			expect( getMarkedTabs() ).toEqual( [ 'one' ] );
+		} );
+
+
+		it( 'clears marker once row holding invalid field is removed', () => {
+			const row = createGroupRow( 'row', 'open', [ createRequiredField() ] );
+			const group = createElement( 'div', 'cmb-repeatable-group', [ row ] );
+			renderForm( [ createBox( [ 'one' ], [ {id: 'one', fields: [ group ]} ] ) ] );
+			clickSave();
+			expect( getMarkedTabs() ).toEqual( [ 'one' ] );
+
+			row.remove();
+			jQuery( group ).trigger( 'cmb2_remove_row' );
+
+			expect( getMarkedTabs() ).toEqual( [] );
+		} );
+
+
+		it( 'clears marker once file is picked', () => {
+			const field = createRequiredField();
+			renderForm( [ createBox( [ 'one' ], [ {id: 'one', fields: [ field ]} ] ) ] );
+			clickSave();
+			expect( getMarkedTabs() ).toEqual( [ 'one' ] );
+
+			field.value = 'https://example.com/image.png';
+			jQuery( document ).trigger( 'cmb_media_modal_select' );
+
+			expect( getMarkedTabs() ).toEqual( [] );
+		} );
+
+
+		it( 'clears marker once color is picked', () => {
+			jest.useFakeTimers();
+			const field = createRequiredField();
+			renderForm( [ createBox( [ 'one' ], [ {id: 'one', fields: [ field ]} ] ) ] );
+			clickSave();
+			jest.runAllTimers();
+			expect( getMarkedTabs() ).toEqual( [ 'one' ] );
+
+			jQuery( field ).trigger( 'irischange' );
+			field.value = '#ffffff';
+			jest.runAllTimers();
+
+			expect( getMarkedTabs() ).toEqual( [] );
+		} );
+
+
+		it.each( [ 'click', 'keyup' ] )( 'clears marker once picker outside box sets value after %s', event => {
+			jest.useFakeTimers();
+			const field = createRequiredField();
+			renderForm( [ createBox( [ 'one' ], [ {id: 'one', fields: [ field ]} ] ) ] );
+			const picker = createElement( 'div' );
+			document.body.append( picker );
+			clickSave();
+			jest.runAllTimers();
+			expect( getMarkedTabs() ).toEqual( [ 'one' ] );
+
+			picker.dispatchEvent( new Event( event, {bubbles: true} ) );
+			field.value = '12:00 AM';
+			jest.runAllTimers();
+
+			expect( getMarkedTabs() ).toEqual( [] );
 		} );
 	} );
 } );

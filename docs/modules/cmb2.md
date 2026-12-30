@@ -243,9 +243,12 @@ When the browser blocks a save because of an invalid field, the tab holding the 
 - If the active tab has an invalid field, it stays active.
 - Otherwise, the first tab with an invalid field is shown, in the order the tabs were added.
 - If the field is inside a collapsed meta box or group row, they open. Other collapsed boxes and rows stay closed.
-- Each tabbed box on the screen switches and opens on its own.
+- Every tab with an invalid field, including the active one, shows a red dot after its label. Screen readers announce it as "Has errors".
+- Each tabbed box on the screen switches, opens, and marks its tabs on its own.
 
 Opening does not save the user's closed meta boxes. If the user toggles a meta box afterwards, WordPress saves the state of every box on the screen, including the opened ones. Boxes without tabs do not open.
+
+A dot disappears once every field in its tab is valid, without another save. Dots are only added when a save is blocked, never while the user is typing.
 
 This covers every rule the browser validates, such as `required`, `pattern`, and `type="url"`, on the same screens as [`Field::required()`](#field).
 

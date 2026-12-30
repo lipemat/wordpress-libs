@@ -9,6 +9,7 @@ type AdminConfig = {
 	cmb2BoxTabs: {
 		dataJs: string;
 		field: string;
+		invalidLabel: string;
 	};
 }
 

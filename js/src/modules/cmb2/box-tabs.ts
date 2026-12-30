@@ -1,5 +1,6 @@
 import {ADMIN} from '../../config';
 
+const MARKER_CLASS = 'cmb-invalid-marker';
 
 /**
  * Store the active panel in the referer fields so it is restored after save.
@@ -105,6 +106,63 @@ function openParents( field: Element ): void {
 }
 
 /**
+ * Mark every tab holding an invalid field.
+ *
+ * @param nav - Tabs container.
+ */
+function addMarkers( nav: Element ): void {
+	nav.querySelectorAll<HTMLElement>( 'li' ).forEach( li => {
+		const isMarked = li.querySelector( `.${MARKER_CLASS}` ) instanceof Element;
+		if ( ! isMarked && getInvalidField( li ) instanceof Element ) {
+			// Not a `<span>`, which small screens hide.
+			const marker = document.createElement( 'div' );
+			marker.className = MARKER_CLASS;
+			marker.setAttribute( 'role', 'img' );
+			marker.ariaLabel = ADMIN.cmb2BoxTabs.invalidLabel;
+			li.querySelector( 'a' )?.append( marker );
+		}
+	} );
+}
+
+/**
+ * Remove the marker from every tab with only valid fields.
+ *
+ * @param nav - Tabs container.
+ */
+function clearMarkers( nav: Element ): void {
+	nav.querySelectorAll( `.${MARKER_CLASS}` ).forEach( marker => {
+		const li = marker.closest( 'li' );
+		if ( li instanceof HTMLElement && undefined === getInvalidField( li ) ) {
+			marker.remove();
+		}
+	} );
+}
+
+/**
+ * Clear markers as fields are fixed.
+ *
+ * Uses jQuery because native listeners miss the events jQuery triggers.
+ *
+ * @param nav - Tabs container.
+ * @param box - Tabbed box.
+ */
+function watchMarkers( nav: Element, box: Element ): void {
+	function clear(): void {
+		clearMarkers( nav );
+	}
+
+	jQuery( box )
+		.on( 'input change cmb2_remove_row', clear )
+		// The color picker sets the value after its event.
+		.on( 'irischange', () => setTimeout( clear ) );
+	jQuery( document )
+		// CMB2 triggers no `change` when a file is picked.
+		.on( 'cmb_media_modal_select', clear )
+		// Closing the time picker may set a value without `change`.
+		.on( 'click keyup', () => setTimeout( clear ) );
+}
+
+/**
  * Switch tabs when a tab link is clicked.
  *
  * @param ev - Click event from the tabs container.
@@ -147,8 +205,15 @@ function showInvalidField( nav: Element ): void {
 function init(): void {
 	document.querySelectorAll( `[data-js="${ADMIN.cmb2BoxTabs.dataJs}"]` ).forEach( el => {
 		el.addEventListener( 'click', handleClick );
-		// The `invalid` event does not bubble.
-		el.closest( '.cmb-tabs' )?.addEventListener( 'invalid', () => showInvalidField( el ), {capture: true} );
+		const box = el.closest( '.cmb-tabs' );
+		if ( box instanceof Element ) {
+			// The `invalid` event does not bubble.
+			box.addEventListener( 'invalid', () => {
+				showInvalidField( el );
+				addMarkers( el );
+			}, {capture: true} );
+			watchMarkers( el, box );
+		}
 	} );
 }
 
