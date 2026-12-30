@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace Lipe\Lib\Libs\Scripts;
 
+use Lipe\Lib\CMB2\Box\Block_Editor_Validation;
 use Lipe\Lib\CMB2\Box\Tabs;
 use Lipe\Lib\Taxonomy\Meta_Box\Gutenberg_Box;
 
@@ -33,6 +34,7 @@ enum ScriptHandles: string {
 				'wp-core-data',
 				'wp-data',
 				'wp-edit-post',
+				'wp-hooks',
 				'wp-i18n',
 				'wp-plugins',
 			],
@@ -60,6 +62,10 @@ enum ScriptHandles: string {
 			],
 			self::BLOCK_EDITOR => [
 				'LIPE_LIBS_BLOCK_EDITOR_CONFIG' => [
+					'cmb2Validation'    => [
+						'isEnabled' => Block_Editor_Validation::in()->is_enabled(),
+						'message'   => __( 'A meta box field needs attention.', 'lipe' ),
+					],
 					'taxonomyMetaBoxes' => Gutenberg_Box::get_boxes(),
 				],
 			],

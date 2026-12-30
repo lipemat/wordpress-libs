@@ -95,7 +95,7 @@ class Meta_BoxTest extends \WP_UnitTestCase {
 		new Meta_Box( 'test', Meta_Box::TYPE_DROPDOWN, false );
 		register_and_do_post_meta_boxes( $post );
 		$this->assertSame( '[{"type":"dropdown","taxonomy":"test","checkedOnTop":false}]', wp_json_encode( get_private_property( Gutenberg_Box::class, 'boxes' ) ) );
-		$this->assertSame( 'var LIPE_LIBS_BLOCK_EDITOR_CONFIG = {"taxonomyMetaBoxes":[{"type":"radio","taxonomy":"test","checkedOnTop":true}]};', wp_scripts()->get_data( ScriptHandles::BLOCK_EDITOR->value, 'data' ) );
+		$this->assertSame( 'var LIPE_LIBS_BLOCK_EDITOR_CONFIG = {"cmb2Validation":{"isEnabled":true,"message":"A meta box field needs attention."},"taxonomyMetaBoxes":[{"type":"radio","taxonomy":"test","checkedOnTop":true}]};', wp_scripts()->get_data( ScriptHandles::BLOCK_EDITOR->value, 'data' ) );
 
 		register_taxonomy( 'again', $post->post_type, [
 			'show_in_rest' => true,
@@ -107,12 +107,12 @@ class Meta_BoxTest extends \WP_UnitTestCase {
 		register_and_do_post_meta_boxes( $post );
 		do_action( 'enqueue_block_assets' );
 		$this->assertSame( '[{"type":"dropdown","taxonomy":"test","checkedOnTop":false},{"type":"radio","taxonomy":"again","checkedOnTop":false}]', wp_json_encode( get_private_property( Gutenberg_Box::class, 'boxes' ) ) );
-		$this->assertSame( 'var LIPE_LIBS_BLOCK_EDITOR_CONFIG = {"taxonomyMetaBoxes":[{"type":"radio","taxonomy":"test","checkedOnTop":true}]};', wp_scripts()->get_data( ScriptHandles::BLOCK_EDITOR->value, 'data' ) );
+		$this->assertSame( 'var LIPE_LIBS_BLOCK_EDITOR_CONFIG = {"cmb2Validation":{"isEnabled":true,"message":"A meta box field needs attention."},"taxonomyMetaBoxes":[{"type":"radio","taxonomy":"test","checkedOnTop":true}]};', wp_scripts()->get_data( ScriptHandles::BLOCK_EDITOR->value, 'data' ) );
 
 		wp_scripts()->registered[ ScriptHandles::BLOCK_EDITOR->value ]->extra['data'] = false;
 		register_and_do_post_meta_boxes( $post );
 		do_action( 'enqueue_block_assets' );
-		$this->assertSame( 'var LIPE_LIBS_BLOCK_EDITOR_CONFIG = {"taxonomyMetaBoxes":[{"type":"dropdown","taxonomy":"test","checkedOnTop":false},{"type":"radio","taxonomy":"again","checkedOnTop":false}]};', wp_scripts()->get_data( ScriptHandles::BLOCK_EDITOR->value, 'data' ) );
+		$this->assertSame( 'var LIPE_LIBS_BLOCK_EDITOR_CONFIG = {"cmb2Validation":{"isEnabled":true,"message":"A meta box field needs attention."},"taxonomyMetaBoxes":[{"type":"dropdown","taxonomy":"test","checkedOnTop":false},{"type":"radio","taxonomy":"again","checkedOnTop":false}]};', wp_scripts()->get_data( ScriptHandles::BLOCK_EDITOR->value, 'data' ) );
 	}
 
 

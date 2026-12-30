@@ -1,4 +1,5 @@
 import {ADMIN} from '../../config';
+import {getFields, openParents} from '../../helpers/cmb2';
 
 const MARKER_CLASS = 'cmb-invalid-marker';
 
@@ -84,25 +85,8 @@ function switchTab( li: HTMLElement ): void {
  */
 function getInvalidField( li: HTMLElement ): Element | undefined {
 	const panel = getPanels( li ).find( el => isTabPanel( el, li ) );
-	const fields = panel?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>( 'input, select, textarea' );
-	return Array.from( fields ?? [] ).find( field => field.willValidate && ! field.validity.valid );
-}
-
-/**
- * Open every collapsed meta box and group row around a field.
- *
- * Clicking the toggle would save the user's closed boxes.
- *
- * @param field - Field to reveal.
- */
-function openParents( field: Element ): void {
-	let box = field.closest( '.postbox.closed' );
-	while ( box instanceof Element ) {
-		box.classList.remove( 'closed' );
-		// Only meta boxes have this toggle.
-		box.querySelector( 'button.handlediv' )?.setAttribute( 'aria-expanded', 'true' );
-		box = box.closest( '.postbox.closed' );
-	}
+	const fields = panel instanceof Element ? getFields( panel ) : [];
+	return fields.find( field => field.willValidate && ! field.validity.valid );
 }
 
 /**

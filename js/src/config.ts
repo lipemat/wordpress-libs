@@ -2,6 +2,10 @@ import type {TaxonomyMetaBox} from './gutenberg/meta-boxes/Taxonomy';
 import type {SelectField} from './modules/cmb2/taxonomy-select-2';
 
 type BlockEditorConfig = {
+	cmb2Validation: {
+		isEnabled: boolean;
+		message: string;
+	};
 	taxonomyMetaBoxes: TaxonomyMetaBox[];
 }
 

@@ -13,4 +13,12 @@ window.LIPE_LIBS_ADMIN_CONFIG = {
 	},
 };
 
+window.LIPE_LIBS_BLOCK_EDITOR_CONFIG = {
+	cmb2Validation: {
+		isEnabled: true,
+		message: 'A meta box field needs attention.',
+	},
+	taxonomyMetaBoxes: [],
+};
+
 Object.assign( window, {jQuery: mockJQuery} );

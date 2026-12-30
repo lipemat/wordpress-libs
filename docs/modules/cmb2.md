@@ -20,6 +20,7 @@ The CMB2 module is one of the largest parts of the library. It provides a fluent
 - `Lipe\Lib\CMB2\User_Box`
 - `Lipe\Lib\CMB2\Comment_Box`
 
+- `Lipe\Lib\CMB2\Box\Block_Editor_Validation`
 - `Lipe\Lib\CMB2\Box\BoxType` (enum)
 - `Lipe\Lib\CMB2\Box\Tabs`
 - `Lipe\Lib\CMB2\Field\Checkbox`
@@ -105,12 +106,13 @@ Represents a single CMB2 field and exposes shared field configuration for column
 - `public static function from(Field $field, Box $box): static`
 - `public static function factory(string $id, string $name, Box $box, ?Group $group = null): static`
 
-`required()` relies on the browser's own validation, which blocks the save and shows a message on the field. It works on options pages, posts using the classic editor, the term and comment edit screens, and front-end forms. It has no effect on:
+`required()` relies on the browser's own validation, which blocks the save and shows a message on the field. It works on options pages, posts, the term and comment edit screens, and front-end forms. It has no effect on:
 
 - The term add screen, which saves using AJAX.
 - The user add, edit, and profile screens, which turn off browser validation.
-- Posts using the block editor, which saves meta boxes in the background.
 - WYSIWYG fields on any screen, because CMB2 does not pass the attribute to the editor.
+
+The block editor saves meta boxes in the background, so the library validates them itself. See [`Box\Block_Editor_Validation`](#boxblock_editor_validation).
 
 ## `Group`
 
@@ -224,6 +226,47 @@ Enum of the object types a `Box` may be registered against. Returned by `Box::ge
 - `TERM = 'term'`
 - `POST = 'post'`
 
+## `Box\Block_Editor_Validation`
+
+Container service that stops the block editor from saving while a CMB2 field is invalid. Hooked automatically when a `Box` is created, and covers every CMB2 box on the screen, with or without tabs.
+
+### Key public methods
+
+- `public function load_script(): void`
+- `public function is_enabled(): bool`
+
+When a user saves, publishes, or previews a draft with an invalid field:
+
+- Neither the post nor its meta boxes are saved.
+- The first invalid field is focused with the browser's own message. If needed, its tab, collapsed box or group row, and the "Meta Boxes" pane or settings sidebar open first.
+- Code editors and color pickers hide their field, so the browser cannot show its message. They are scrolled into view instead.
+- An error notice says a field needs attention.
+
+If validation itself fails, such as from a conflict with another plugin, the error is logged to the browser console and the save continues.
+
+Autosaves are never stopped. Meta boxes from other plugins are not validated, unless they use CMB2.
+
+Posts with an empty required field cannot be saved until it is filled in, even if they were saved before the field was required. An invalid field also stops the save, but cannot be shown, while the editor has removed its meta box:
+
+- The user turned off the meta box under Preferences.
+- The editor is zoomed out.
+- The user opened a template or pattern from the post, because WordPress sends the post's meta boxes when saving those too.
+
+### Turn off validation
+
+Return `false` from the `lipe/lib/cmb2/box/block-editor-validation` filter to save without validating. It receives the post type being edited.
+
+```php
+<?php
+// Every post type.
+add_filter('lipe/lib/cmb2/box/block-editor-validation', '__return_false');
+
+// Only pages.
+add_filter('lipe/lib/cmb2/box/block-editor-validation', function(bool $enabled, string $post_type): bool {
+    return 'page' === $post_type ? false : $enabled;
+}, 10, 2);
+```
+
 ## `Box\Tabs`
 
 Singleton that renders tabbed meta boxes. Hooked automatically the first time `Box::add_tab()` or `Field::tab()` is used; not normally called directly.
@@ -246,7 +289,7 @@ When the browser blocks a save because of an invalid field, the tab holding the 
 - Every tab with an invalid field, including the active one, shows a red dot after its label. Screen readers announce it as "Has errors".
 - Each tabbed box on the screen switches, opens, and marks its tabs on its own.
 
-Opening does not save the user's closed meta boxes. If the user toggles a meta box afterwards, WordPress saves the state of every box on the screen, including the opened ones. Boxes without tabs do not open.
+Opening does not save the user's closed meta boxes. If the user toggles a meta box afterwards, WordPress saves the state of every box on the screen, including the opened ones. Boxes without tabs only open in the block editor.
 
 A dot disappears once every field in its tab is valid, without another save. Dots are only added when a save is blocked, never while the user is typing.
 

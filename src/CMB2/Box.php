@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Lipe\Lib\CMB2;
 
+use Lipe\Lib\CMB2\Box\Block_Editor_Validation;
 use Lipe\Lib\CMB2\Box\BoxType;
 use Lipe\Lib\CMB2\Box\Tabs;
 use Lipe\Lib\CMB2\Field\Field_Type;
@@ -415,6 +416,8 @@ class Box {
 			$this->register_fields();
 		}, 11 );
 		add_action( 'cmb2_init', [ Repo::in(), 'validate_fields' ], 20 );
+
+		Block_Editor_Validation::init_once();
 	}
 
 
