@@ -75,16 +75,33 @@ function switchTab( li: HTMLElement ): void {
 }
 
 /**
- * Does the tab's panel hold a field which fails browser validation?
+ * Get the first field in the tab's panel which fails browser validation.
  *
  * Reads `validity` because `checkValidity()` would fire another `invalid` event.
  *
  * @param li - Tab list item.
  */
-function hasInvalidField( li: HTMLElement ): boolean {
+function getInvalidField( li: HTMLElement ): Element | undefined {
 	const panel = getPanels( li ).find( el => isTabPanel( el, li ) );
 	const fields = panel?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>( 'input, select, textarea' );
-	return Array.from( fields ?? [] ).some( field => field.willValidate && ! field.validity.valid );
+	return Array.from( fields ?? [] ).find( field => field.willValidate && ! field.validity.valid );
+}
+
+/**
+ * Open every collapsed meta box and group row around a field.
+ *
+ * Clicking the toggle would save the user's closed boxes.
+ *
+ * @param field - Field to reveal.
+ */
+function openParents( field: Element ): void {
+	let box = field.closest( '.postbox.closed' );
+	while ( box instanceof Element ) {
+		box.classList.remove( 'closed' );
+		// Only meta boxes have this toggle.
+		box.querySelector( 'button.handlediv' )?.setAttribute( 'aria-expanded', 'true' );
+		box = box.closest( '.postbox.closed' );
+	}
 }
 
 /**
@@ -103,16 +120,24 @@ function handleClick( ev: Event ): void {
 }
 
 /**
- * Show the first tab holding an invalid field, unless the active tab has one.
+ * Show the first invalid field in the active tab, or else in the first tab holding one.
  *
  * Runs once per invalid field, before the browser focuses one and shows its message.
  *
  * @param nav - Tabs container.
  */
-function showInvalidTab( nav: Element ): void {
-	const invalid = Array.from( nav.querySelectorAll<HTMLElement>( 'li' ) ).filter( hasInvalidField );
-	if ( 0 < invalid.length && ! invalid.some( li => li.classList.contains( 'cmb-tab-active' ) ) ) {
-		switchTab( invalid[ 0 ] );
+function showInvalidField( nav: Element ): void {
+	const tabs = Array.from( nav.querySelectorAll<HTMLElement>( 'li' ) );
+	const active = tabs.filter( li => li.classList.contains( 'cmb-tab-active' ) );
+	for ( const li of [ ...active, ...tabs ] ) {
+		const field = getInvalidField( li );
+		if ( field instanceof Element ) {
+			if ( ! active.includes( li ) ) {
+				switchTab( li );
+			}
+			openParents( field );
+			return;
+		}
 	}
 }
 
@@ -123,7 +148,7 @@ function init(): void {
 	document.querySelectorAll( `[data-js="${ADMIN.cmb2BoxTabs.dataJs}"]` ).forEach( el => {
 		el.addEventListener( 'click', handleClick );
 		// The `invalid` event does not bubble.
-		el.closest( '.cmb-tabs' )?.addEventListener( 'invalid', () => showInvalidTab( el ), {capture: true} );
+		el.closest( '.cmb-tabs' )?.addEventListener( 'invalid', () => showInvalidField( el ), {capture: true} );
 	} );
 }
 

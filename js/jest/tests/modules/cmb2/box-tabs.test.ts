@@ -5,6 +5,8 @@ type Panel = {
 	fields: HTMLElement[];
 };
 
+type BoxState = 'open' | 'closed';
+
 /**
  * Render a tabbed box the way `Tabs.php` does, then load the module,
  * which attaches its listeners on import.
@@ -50,6 +52,34 @@ function createBox( nav: string[], panels: Panel[], active: string = 'one' ): HT
 			return createElement( 'div', `${id === active ? 'show ' : ''}cmb-tab-panel cmb-tab-panel-${id}`, fields );
 		} ) ),
 	] );
+}
+
+/**
+ * Meta box the way core's `do_meta_boxes()` renders it.
+ */
+function createMetaBox( id: string, state: BoxState, children: HTMLElement[] ): HTMLDivElement {
+	const toggle = createElement( 'button', 'handlediv' );
+	toggle.type = 'button';
+	toggle.setAttribute( 'aria-expanded', 'closed' === state ? 'false' : 'true' );
+
+	const box = createElement( 'div', `postbox${'closed' === state ? ' closed' : ''}`, [
+		createElement( 'div', 'postbox-header', [ toggle ] ),
+		createElement( 'div', 'inside', children ),
+	] );
+	box.id = id;
+	return box;
+}
+
+/**
+ * Group row the way `CMB2::render_group_row()` renders it.
+ */
+function createGroupRow( id: string, state: BoxState, children: HTMLElement[] ): HTMLDivElement {
+	const row = createElement( 'div', `postbox cmb-row cmb-repeatable-grouping${'closed' === state ? ' closed' : ''}`, [
+		createElement( 'div', 'cmbhandle' ),
+		createElement( 'div', 'inside cmb-td cmb-nested cmb-field-list', children ),
+	] );
+	row.id = id;
+	return row;
 }
 
 function createRequiredField( value: string = '' ): HTMLInputElement {
@@ -104,6 +134,14 @@ function getActiveTabs(): Array<string | undefined> {
 
 function getVisiblePanels(): string[] {
 	return Array.from( document.querySelectorAll( '.cmb-tab-panel.show' ) ).map( panel => panel.className );
+}
+
+function getClosed(): string[] {
+	return Array.from( document.querySelectorAll( '.postbox.closed' ) ).map( box => box.id );
+}
+
+function getToggle( id: string ): HTMLButtonElement | null {
+	return document.querySelector<HTMLButtonElement>( `#${id} .handlediv` );
 }
 
 
@@ -317,6 +355,170 @@ describe( 'box-tabs', () => {
 			clickSave();
 
 			expect( getReferers() ).toEqual( [ `https://localhost/wp-admin/post.php?post=1&${ACTIVE_TAB_ARG}=two` ] );
+		} );
+	} );
+
+
+	describe( 'blocked save with collapsed parents', () => {
+		const PARENTS: Array<{ description: string; metaBox: BoxState; row: BoxState; collapsed: string[] }> = [
+			{description: 'group row', metaBox: 'open', row: 'closed', collapsed: [ 'row' ]},
+			{description: 'meta box', metaBox: 'closed', row: 'open', collapsed: [ 'meta-box' ]},
+			{description: 'group row inside meta box', metaBox: 'closed', row: 'closed', collapsed: [ 'meta-box', 'row' ]},
+		];
+
+		it.each( PARENTS )( 'opens collapsed $description in tab it switches to', ( {metaBox, row, collapsed} ) => {
+			renderForm( [
+				createMetaBox( 'meta-box', metaBox, [
+					createBox( [ 'one', 'two' ], [
+						{id: 'one', fields: []},
+						{id: 'two', fields: [ createGroupRow( 'row', row, [ createRequiredField() ] ) ]},
+					] ),
+				] ),
+			] );
+			expect( getClosed() ).toEqual( collapsed );
+
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'two' ] );
+			expect( getClosed() ).toEqual( [] );
+		} );
+
+
+		it.each( PARENTS )( 'opens collapsed $description in active tab', ( {metaBox, row, collapsed} ) => {
+			renderForm( [
+				createMetaBox( 'meta-box', metaBox, [
+					createBox( [ 'one', 'two' ], [
+						{id: 'one', fields: [ createGroupRow( 'row', row, [ createRequiredField() ] ) ]},
+						{id: 'two', fields: []},
+					] ),
+				] ),
+			] );
+			expect( getClosed() ).toEqual( collapsed );
+
+			clickSave();
+
+			expect( getActiveTabs() ).toEqual( [ 'one' ] );
+			expect( getClosed() ).toEqual( [] );
+		} );
+
+
+		it( 'opens only parents of first invalid field', () => {
+			renderForm( [
+				createMetaBox( 'meta-box', 'closed', [
+					createBox( [ 'one', 'two', 'three' ], [
+						{id: 'one', fields: []},
+						{id: 'two', fields: [
+							createGroupRow( 'valid', 'closed', [ createRequiredField( 'filled' ) ] ),
+							createGroupRow( 'first', 'closed', [ createRequiredField() ] ),
+							createGroupRow( 'second', 'closed', [ createRequiredField() ] ),
+						]},
+						{id: 'three', fields: [ createGroupRow( 'other-tab', 'closed', [ createRequiredField() ] ) ]},
+					] ),
+				] ),
+				createMetaBox( 'other-box', 'closed', [] ),
+			] );
+			expect( getClosed() ).toEqual( [ 'meta-box', 'valid', 'first', 'second', 'other-tab', 'other-box' ] );
+
+			clickSave();
+
+			expect( getClosed() ).toEqual( [ 'valid', 'second', 'other-tab', 'other-box' ] );
+		} );
+
+
+		it( 'leaves group row closed after visible invalid field', () => {
+			renderForm( [
+				createBox( [ 'one' ], [
+					{id: 'one', fields: [
+						createRequiredField(),
+						createGroupRow( 'row', 'closed', [ createRequiredField() ] ),
+					]},
+				] ),
+			] );
+
+			clickSave();
+
+			expect( getClosed() ).toEqual( [ 'row' ] );
+		} );
+
+
+		it( 'opens next group row once first is fixed', () => {
+			const first = createRequiredField();
+			renderForm( [
+				createBox( [ 'one' ], [
+					{id: 'one', fields: [
+						createGroupRow( 'first', 'closed', [ first ] ),
+						createGroupRow( 'second', 'closed', [ createRequiredField() ] ),
+					]},
+				] ),
+			] );
+			clickSave();
+			expect( getClosed() ).toEqual( [ 'second' ] );
+
+			first.value = 'filled';
+			clickSave();
+
+			expect( getClosed() ).toEqual( [] );
+		} );
+
+
+		it( 'opens parents in each tabbed box', () => {
+			renderForm( [
+				createMetaBox( 'first', 'closed', [ createBox( [ 'one' ], [ {id: 'one', fields: [ createRequiredField() ]} ] ) ] ),
+				createMetaBox( 'valid', 'closed', [ createBox( [ 'one' ], [ {id: 'one', fields: [ createRequiredField( 'filled' ) ]} ] ) ] ),
+				createMetaBox( 'last', 'closed', [ createBox( [ 'one' ], [ {id: 'one', fields: [ createRequiredField() ]} ] ) ] ),
+			] );
+			expect( getClosed() ).toEqual( [ 'first', 'valid', 'last' ] );
+
+			clickSave();
+
+			expect( getClosed() ).toEqual( [ 'valid' ] );
+		} );
+
+
+		it( 'leaves boxes without tabs closed', () => {
+			renderForm( [
+				createMetaBox( 'no-tabs', 'closed', [ createGroupRow( 'row', 'closed', [ createRequiredField() ] ) ] ),
+				createBox( [ 'one' ], [ {id: 'one', fields: [ createRequiredField() ]} ] ),
+			] );
+
+			clickSave();
+
+			expect( getClosed() ).toEqual( [ 'no-tabs', 'row' ] );
+			expect( getToggle( 'no-tabs' )?.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+		} );
+
+
+		it( 'marks only opened meta box toggle as expanded', () => {
+			renderForm( [
+				createMetaBox( 'invalid', 'closed', [ createBox( [ 'one' ], [ {id: 'one', fields: [ createRequiredField() ]} ] ) ] ),
+				createMetaBox( 'valid', 'closed', [ createBox( [ 'one' ], [ {id: 'one', fields: []} ] ) ] ),
+			] );
+			expect( getToggle( 'invalid' )?.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+
+			clickSave();
+
+			expect( getToggle( 'invalid' )?.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+			expect( getToggle( 'valid' )?.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+		} );
+
+
+		it( 'opens without triggering toggle click handlers', () => {
+			renderForm( [
+				createMetaBox( 'meta-box', 'closed', [
+					createBox( [ 'one' ], [
+						{id: 'one', fields: [ createGroupRow( 'row', 'closed', [ createRequiredField() ] ) ]},
+					] ),
+				] ),
+			] );
+			const onClick = jest.fn();
+			getToggle( 'meta-box' )?.addEventListener( 'click', onClick );
+			document.querySelector( '.postbox-header' )?.addEventListener( 'click', onClick );
+			document.querySelector( '.cmbhandle' )?.addEventListener( 'click', onClick );
+
+			clickSave();
+
+			expect( getClosed() ).toEqual( [] );
+			expect( onClick ).not.toHaveBeenCalled();
 		} );
 	} );
 } );
