@@ -13,6 +13,7 @@
 	failOnNotice="true"
 	failOnPhpunitDeprecation="true"
 	failOnRisky="true"
+	failOnSkipped="true"
 	failOnWarning="true"
 	stopOnDefect="true"
 	stopOnNotice="true"

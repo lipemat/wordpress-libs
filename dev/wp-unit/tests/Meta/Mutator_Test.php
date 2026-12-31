@@ -13,13 +13,7 @@ use mocks\Post_Mock;
 use mocks\Settings_Mock;
 use mocks\Term_Mock;
 use mocks\User_Mock;
-use PHPUnit\Framework\Attributes\RequiresMethod;
 
-/**
- *
- * @link     https://docs.phpunit.de/en/9.5/incomplete-and-skipped-tests.html#skipping-tests-using-requires
- */
-#[RequiresMethod( \CMB2_Bootstrap_2120::class, 'initiate' )]
 class Mutator_Test extends \WP_UnitTestCase {
 	protected array $deleted_args;
 
@@ -85,7 +79,6 @@ class Mutator_Test extends \WP_UnitTestCase {
 
 		$this->tags = self::factory()->term->create_many( 2 );
 
-		\CMB2_Bootstrap_2120::initiate()->include_cmb();
 		do_action( 'cmb2_init' );
 	}
 

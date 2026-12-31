@@ -15,13 +15,7 @@ use mocks\Post_Mock;
 use mocks\Term_Mock;
 use mocks\User_Mock;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresMethod;
 
-/**
- *
- * @link     https://docs.phpunit.de/en/9.5/incomplete-and-skipped-tests.html#skipping-tests-using-requires
- */
-#[RequiresMethod( \CMB2_Bootstrap_2120::class, 'initiate' )]
 class BoxTest extends \WP_UnitTestCase {
 	private $attachment_id;
 

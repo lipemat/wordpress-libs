@@ -6,7 +6,11 @@ Tests require the WP unit-test framework. `dev/wp-unit/default-local-config.php`
 
 To use other values, create `dev/wp-unit/local-config.php` (git-ignored), which replaces the default file entirely. Any constant it leaves undefined falls back to `dev/wp-unit/wp-tests-config.php`, which reads `BOOTSTRAP`, `WP_UNIT_DIR`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `HTTP_HOST` from the environment.
 
-The suite stops at the first defect, notice, or deprecation, so rerun after each fix until it completes.
+The suite stops at the first defect, notice, or deprecation, so rerun after each fix until it completes. A skipped test or class fails the run.
+
+`bootstrap.php` loads CMB2 from the sibling `lipemat/cmb2` package. Never reference its `CMB2_Bootstrap_*` class, which is renamed every version.
+
+Run the suite once at a time: simultaneous runs share the `wplibs_` tables and fail at random.
 
 ## Conventions
 
