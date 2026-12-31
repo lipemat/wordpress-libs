@@ -5,6 +5,7 @@ namespace Lipe\Lib\Libs\Scripts;
 
 use Lipe\Lib\CMB2\Box\Block_Editor_Validation;
 use Lipe\Lib\CMB2\Box\Tabs;
+use Lipe\Lib\CMB2\Box\Term_Add_Validation;
 use Lipe\Lib\Taxonomy\Meta_Box\Gutenberg_Box;
 
 /**
@@ -53,10 +54,13 @@ enum ScriptHandles: string {
 		return match ( $this ) {
 			self::ADMIN        => [
 				'LIPE_LIBS_ADMIN_CONFIG' => [
-					'cmb2BoxTabs' => [
+					'cmb2BoxTabs'           => [
 						'dataJs'       => Tabs::DATA_JS,
 						'field'        => Tabs::TAB_FIELD,
 						'invalidLabel' => __( 'Has errors', 'lipe' ),
+					],
+					'cmb2TermAddValidation' => [
+						'isEnabled' => Term_Add_Validation::in()->is_enabled(),
 					],
 				],
 			],

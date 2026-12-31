@@ -2,15 +2,8 @@ import {dispatch, select} from '@wordpress/data';
 import {addFilter} from '@wordpress/hooks';
 
 import {BLOCK_EDITOR} from '../../config';
-import {type Field, getFields, openParents} from '../../helpers/cmb2';
+import {EDITOR_FORMS, type Field, reportField, revealInvalidField} from '../../helpers/cmb2';
 
-
-type CodeEditorElement = Element & {
-	CodeMirror?: {
-		focus: () => void;
-		save: () => void;
-	};
-};
 
 // Core leaves out options which are off.
 export type SaveOptions = {
@@ -32,28 +25,7 @@ type PreferenceSelectors = {
 };
 
 // Forms which core sends when saving, limited to CMB2 boxes.
-const BOXES = 'form[class*="metabox-location-"] .cmb2-wrap';
-
-const RENDER_CHECK_MS = 50;
-const RENDER_CHECKS = 20;
-
-/**
- * Get every invalid CMB2 field on the screen.
- *
- * Fires `invalid` on each field, which switches tabs.
- */
-function getInvalidFields(): Field[] {
-	return getFields( document ).filter( field => {
-		return field.closest( BOXES ) instanceof Element && ! field.checkValidity();
-	} );
-}
-
-/**
- * Copy text from code editors to their fields, which CMB2 does only after the post is saved.
- */
-function syncCodeEditors(): void {
-	document.querySelectorAll<CodeEditorElement>( `${BOXES} .CodeMirror` ).forEach( el => el.CodeMirror?.save() );
-}
+const BOXES = `${EDITOR_FORMS} .cmb2-wrap`;
 
 /**
  * Open the part of the editor which holds the field.
@@ -77,44 +49,16 @@ function openArea( field: Field ): void {
 }
 
 /**
- * Focus the field and show the browser's message, once the editor has rendered it.
- *
- * @param field  - Field to report.
- * @param checks - Remaining checks before giving up.
- */
-function reportField( field: Field, checks: number = RENDER_CHECKS ): void {
-	setTimeout( () => {
-		try {
-			if ( field.checkVisibility() ) {
-				field.reportValidity();
-			} else if ( 0 < checks ) {
-				reportField( field, checks - 1 );
-			} else {
-				// Code editors and color pickers hide their field.
-				const row = field.closest( '.cmb-row' );
-				row?.scrollIntoView( {block: 'center'} );
-				row?.querySelector<CodeEditorElement>( '.CodeMirror' )?.CodeMirror?.focus();
-			}
-		} catch ( error ) {
-			console.error( error );
-		}
-	}, RENDER_CHECK_MS );
-}
-
-/**
- * Show the first invalid field, preferring one which is not in a hidden tab.
+ * Show the first invalid field.
  *
  * @return Whether a field is invalid.
  */
 function showInvalidField(): boolean {
-	syncCodeEditors();
-	const invalid = getInvalidFields();
-	const field = invalid.find( el => null === el.closest( '.cmb-tab-panel:not(.show)' ) ) ?? invalid[ 0 ];
+	const field = revealInvalidField( BOXES );
 	if ( undefined === field ) {
 		return false;
 	}
 
-	openParents( field );
 	openArea( field );
 	reportField( field );
 	return true;

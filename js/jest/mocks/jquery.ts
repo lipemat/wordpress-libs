@@ -1,8 +1,8 @@
-type Handler = () => void;
+type Handler = ( ev: unknown, ...args: unknown[] ) => void;
 
 type MockCollection = {
 	on: ( events: string, handler: Handler ) => MockCollection;
-	trigger: ( event: string ) => MockCollection;
+	trigger: ( event: string, args?: unknown[] ) => MockCollection;
 };
 
 const HANDLERS = new WeakMap<Node, Array<{ event: string; handler: Handler }>>();
@@ -21,9 +21,9 @@ export function mockJQuery( target: Node ): MockCollection {
 			} );
 			return this;
 		},
-		trigger( event ) {
+		trigger( event, args = [] ) {
 			for ( let node: Node | null = target; node instanceof Node; node = node.parentNode ) {
-				HANDLERS.get( node )?.filter( entry => event === entry.event ).forEach( ( {handler} ) => handler() );
+				HANDLERS.get( node )?.filter( entry => event === entry.event ).forEach( ( {handler} ) => handler( {type: event}, ...args ) );
 			}
 			return this;
 		},

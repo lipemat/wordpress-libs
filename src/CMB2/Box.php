@@ -7,6 +7,7 @@ namespace Lipe\Lib\CMB2;
 use Lipe\Lib\CMB2\Box\Block_Editor_Validation;
 use Lipe\Lib\CMB2\Box\BoxType;
 use Lipe\Lib\CMB2\Box\Tabs;
+use Lipe\Lib\CMB2\Box\Term_Add_Validation;
 use Lipe\Lib\CMB2\Field\Field_Type;
 use Lipe\Lib\Meta\DataType;
 use Lipe\Lib\Meta\Meta_Box;
@@ -418,6 +419,7 @@ class Box {
 		add_action( 'cmb2_init', [ Repo::in(), 'validate_fields' ], 20 );
 
 		Block_Editor_Validation::init_once();
+		Term_Add_Validation::init_once();
 	}
 
 

@@ -1,6 +1,7 @@
 import {applyFiltersAsync, removeFilter} from '@wordpress/hooks';
 
 import {type SaveOptions, validateOnSave} from '../../../../src/modules/cmb2/block-editor-validation';
+import {getField, loadTabs, mockFieldReports} from '../../../helpers/cmb2';
 import {ACTIONS, PREFERENCES} from '../../../mocks/wordpress__data';
 
 
@@ -40,22 +41,8 @@ function createTabbedBox( panels: { one: string; two: string }, active: 'one' | 
 	` );
 }
 
-function loadTabs(): void {
-	jest.isolateModules( () => {
-		require( '../../../../src/modules/cmb2/box-tabs' );
-	} );
-}
-
 async function save( options: SaveOptions = {} ): Promise<unknown> {
 	return applyFiltersAsync( 'editor.preSavePost', EDITS, options );
-}
-
-function getField( id: string ): HTMLInputElement {
-	const field = document.getElementById( id );
-	if ( field instanceof HTMLInputElement ) {
-		return field;
-	}
-	throw new Error( `No field: ${id}` );
 }
 
 
@@ -65,24 +52,9 @@ describe( 'validateOnSave', () => {
 
 	beforeEach( () => {
 		jest.useFakeTimers();
-		reported = [];
-		scrolled = [];
 		ACTIONS.length = 0;
 		PREFERENCES.clear();
-
-		// Missing from jsdom.
-		Object.assign( HTMLElement.prototype, {
-			checkVisibility( this: HTMLElement ): boolean {
-				return null === this.closest( '[hidden], .postbox.closed, .cmb-tab-panel:not(.show)' );
-			},
-			scrollIntoView( this: HTMLElement ): void {
-				scrolled.push( this.id );
-			},
-		} );
-		jest.spyOn( HTMLInputElement.prototype, 'reportValidity' ).mockImplementation( function( this: HTMLInputElement ) {
-			reported.push( `${this.id} ${this.checkVisibility() ? 'visible' : 'hidden'}` );
-			return false;
-		} );
+		( {reported, scrolled} = mockFieldReports() );
 		validateOnSave();
 	} );
 

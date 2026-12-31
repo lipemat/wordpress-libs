@@ -1,23 +1,23 @@
 {
   "admin.js": {
     "src": "admin.js",
-    "integrity": "sha384-lw6DrSHzBo02B7DlzuyV4KzW9HafGuPM0Xb1ey3Ws8LXBNNfnxHYaLIcYy+7EYMc",
-    "hash": "c2f33eeadde44dee7954"
+    "integrity": "sha384-L0BJwzttGXx61MVxo1T5aDmyvbbKM2w3RbT0hfLeLzJ9Mdx56iyL1IXIKTT5bxOR",
+    "hash": "104ad749e613f5c64106"
   },
   "admin.js.br": {
     "src": "admin.js.br",
-    "integrity": "sha384-QjI+JDOg3NgOyutzvO3IDUCTAednvEILWcojUQu7bGYgA1VVCxXgi9eVpI9PnOdb",
-    "hash": "8ea834b11119a711be54"
+    "integrity": "sha384-qSVDFH7k0xshm8i0gSGVkmUzVqltVgKjeGP910BpSnJ37WqH6uAkLpCylUbUQwvq",
+    "hash": "ece94f4fca98c65ea9fc"
   },
   "admin.js.map": {
     "src": "admin.js.map",
-    "integrity": "sha384-0E3kSOK1Xw3jDAk82tzGqo92kw9DTKnXvL4Hp3V5UeW3ghDSMablduKwTjSwNxs1",
-    "hash": "0ea56ebf1c45abfafae5"
+    "integrity": "sha384-QaJGl1HrYBevEkGj4G/VLJ9cu0TRAr90q0RbnvhWC2pZxSOBjpO/9Va3K0ln8pph",
+    "hash": "bd712067ab00d27b918f"
   },
   "block-editor.js": {
     "src": "block-editor.js",
-    "integrity": "sha384-CD+2xYrZ29KGS/pe8ySHzZVfEvug9FUMz/iphwa/seK70sI15vqXi5FViPcGcmHo",
-    "hash": "763897d160329f78097b"
+    "integrity": "sha384-lYuAqVN4iEU7LDOu8QWmAh+g7M6xdx4bp0CakxEBBhWhxXoEJVWupAjGEpQLeUc7",
+    "hash": "2f6343d5e7f1c012f859"
   },
   "block-editor.js.LICENSE.txt": {
     "src": "block-editor.js.LICENSE.txt",
@@ -26,12 +26,12 @@
   },
   "block-editor.js.br": {
     "src": "block-editor.js.br",
-    "integrity": "sha384-SSDIRixx1GyhYTxwE3CSeWD5Jf6HjB02wgz3o1vF6hVLiY/PfIqrzGyVvFVe/wrc",
-    "hash": "87ac6266eedeb8656a28"
+    "integrity": "sha384-Acd9/KN2tdG1+VXCjPL2edpttiLeW7wLbuvvE4mt+CUlaDzVqOAV18gxd/mhajA1",
+    "hash": "aecf30f5e8b0a0b1ae42"
   },
   "block-editor.js.map": {
     "src": "block-editor.js.map",
-    "integrity": "sha384-b3NDW4viknmH7lHz/YdKuUuncKN0G52qIFAFAfSguXfnYiLxZvDSXBUL9WRUALcf",
-    "hash": "dd628b563e2a4a51fbd2"
+    "integrity": "sha384-nm32LKQnBwCeZG3APDHLaKsQgm/cxGDP4qL6b3qbSOMpLWfrFMz0x6PqvqAF7pMu",
+    "hash": "88848189d3ee45d5356b"
   }
 }

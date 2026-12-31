@@ -7,6 +7,7 @@ declare( strict_types=1 );
  */
 
 use Lipe\Lib\Api\Route;
+use Lipe\Lib\CMB2\Box\Tabs;
 use Lipe\Lib\Container\Container;
 use Lipe\Lib\Meta\Repo;
 use Lipe\WP_Unit\Utils\PrivateAccess;
@@ -35,6 +36,7 @@ function set_private_property( string|object $object, string $property, mixed $v
 function tests_reset_container(): void {
 	PrivateAccess::in()->set_private_property( Repo::in(), 'registered', [] );
 	PrivateAccess::in()->set_private_property( Route::in(), 'routes', [] );
+	PrivateAccess::in()->set_private_property( Tabs::in(), 'initialized', false );
 	Repo::in()->clear_memoize_cache();
 
 	Container::reset();

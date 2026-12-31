@@ -23,6 +23,7 @@ The CMB2 module is one of the largest parts of the library. It provides a fluent
 - `Lipe\Lib\CMB2\Box\Block_Editor_Validation`
 - `Lipe\Lib\CMB2\Box\BoxType` (enum)
 - `Lipe\Lib\CMB2\Box\Tabs`
+- `Lipe\Lib\CMB2\Box\Term_Add_Validation`
 - `Lipe\Lib\CMB2\Field\Checkbox`
 - `Lipe\Lib\CMB2\Field\Default_Callback`
 - `Lipe\Lib\CMB2\Field\Display` (trait)
@@ -108,11 +109,10 @@ Represents a single CMB2 field and exposes shared field configuration for column
 
 `required()` relies on the browser's own validation, which blocks the save and shows a message on the field. It works on options pages, posts, the term and comment edit screens, and front-end forms. It has no effect on:
 
-- The term add screen, which saves using AJAX.
 - The user add, edit, and profile screens, which turn off browser validation.
 - WYSIWYG fields on any screen, because CMB2 does not pass the attribute to the editor.
 
-The block editor saves meta boxes in the background, so the library validates them itself. See [`Box\Block_Editor_Validation`](#boxblock_editor_validation).
+The block editor and the term add screen save in the background, so the library validates them itself. See [`Box\Block_Editor_Validation`](#boxblock_editor_validation) and [`Box\Term_Add_Validation`](#boxterm_add_validation).
 
 ## `Group`
 
@@ -289,7 +289,7 @@ When the browser blocks a save because of an invalid field, the tab holding the 
 - Every tab with an invalid field, including the active one, shows a red dot after its label. Screen readers announce it as "Has errors".
 - Each tabbed box on the screen switches, opens, and marks its tabs on its own.
 
-Opening does not save the user's closed meta boxes. If the user toggles a meta box afterwards, WordPress saves the state of every box on the screen, including the opened ones. Boxes without tabs only open in the block editor.
+Opening does not save the user's closed meta boxes. If the user toggles a meta box afterwards, WordPress saves the state of every box on the screen, including the opened ones. Boxes without tabs only open in the block editor and on the term add screen.
 
 A dot disappears once every field in its tab is valid, without another save. Dots are only added when a save is blocked, never while the user is typing.
 
@@ -304,6 +304,42 @@ use Lipe\Lib\CMB2\Box;
 $box = new Box('book-details', ['book'], 'Book Details');
 $box->add_tab('general', 'General');
 $box->field('isbn', 'ISBN')->text()->tab('general');
+```
+
+## `Box\Term_Add_Validation`
+
+Container service that stops a term from being added while a CMB2 field is invalid. Hooked automatically when a `Box` is created, and covers every CMB2 box on the screen, with or without tabs.
+
+### Key public methods
+
+- `public function load_script(): void`
+- `public function is_enabled(): bool`
+
+When a user adds a term with an invalid field, by clicking the button or pressing Enter:
+
+- Nothing is sent, so the term is not added.
+- The first invalid field is focused with the browser's own message. If needed, its tab and collapsed group row open first.
+- Code editors and color pickers hide their field, so the browser cannot show its message. They are scrolled into view instead.
+
+If validation itself fails, such as from a conflict with another plugin, the error is logged to the browser console and the term is added.
+
+Code editors are emptied once the term is added, like the other fields.
+
+Fields from WordPress and other plugins are not validated, unless they use CMB2. WordPress checks for an empty name on the server, so its error only shows once every CMB2 field is valid.
+
+### Turn off validation
+
+Return `false` from the `lipe/lib/cmb2/box/term-add-validation` filter to add terms without validating. It receives the taxonomy of the screen.
+
+```php
+<?php
+// Every taxonomy.
+add_filter('lipe/lib/cmb2/box/term-add-validation', '__return_false');
+
+// Only categories.
+add_filter('lipe/lib/cmb2/box/term-add-validation', function(bool $enabled, string $taxonomy): bool {
+    return 'category' === $taxonomy ? false : $enabled;
+}, 10, 2);
 ```
 
 ## `Field\Checkbox`

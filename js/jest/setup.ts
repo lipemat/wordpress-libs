@@ -11,6 +11,9 @@ window.LIPE_LIBS_ADMIN_CONFIG = {
 		field: 'lipe/lib/cmb2/box/tabs/active-tab',
 		invalidLabel: 'Has errors',
 	},
+	cmb2TermAddValidation: {
+		isEnabled: true,
+	},
 };
 
 window.LIPE_LIBS_BLOCK_EDITOR_CONFIG = {

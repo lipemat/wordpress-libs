@@ -1,5 +1,5 @@
 import {ADMIN} from '../../config';
-import {getFields, openParents} from '../../helpers/cmb2';
+import {getFields, openParents, TERM_ADD_FORM} from '../../helpers/cmb2';
 
 const MARKER_CLASS = 'cmb-invalid-marker';
 
@@ -144,6 +144,8 @@ function watchMarkers( nav: Element, box: Element ): void {
 		.on( 'cmb_media_modal_select', clear )
 		// Closing the time picker may set a value without `change`.
 		.on( 'click keyup', () => setTimeout( clear ) );
+	// Core stops the click which adds a term before it bubbles.
+	document.querySelector( TERM_ADD_FORM )?.addEventListener( 'click', () => setTimeout( clear ), {capture: true} );
 }
 
 /**

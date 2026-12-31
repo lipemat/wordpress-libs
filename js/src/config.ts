@@ -15,6 +15,9 @@ type AdminConfig = {
 		field: string;
 		invalidLabel: string;
 	};
+	cmb2TermAddValidation: {
+		isEnabled: boolean;
+	};
 }
 
 declare global {

@@ -549,16 +549,16 @@ class Field {
 	 * Mark this field as 'required'.
 	 *
 	 * Enforced by the browser's own validation when the form is submitted,
-	 * or when a post is saved in the block editor.
+	 * when a post is saved in the block editor, or when a term is added.
 	 *
-	 * @notice Has no effect on these screens, which save without validating:
-	 *         - Term add.
-	 *         - User add, edit, and profile.
+	 * @notice Has no effect on the user add, edit, and profile screens,
+	 *         which save without validating.
 	 *
 	 * @notice Has no effect on WYSIWYG fields because CMB2 does not pass
 	 *         the attribute to the editor.
 	 *
 	 * @see Box\Block_Editor_Validation
+	 * @see Box\Term_Add_Validation
 	 *
 	 * @return static
 	 */
