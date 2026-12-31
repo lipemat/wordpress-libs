@@ -326,6 +326,19 @@ class Group extends Field {
 
 
 	/**
+	 * Groups do not support being marked as required.
+	 *
+	 * @throws \LogicException - When called.
+	 *
+	 * @return never
+	 */
+	public function required(): never {
+		/* translators: {field id} */
+		throw new \LogicException( \sprintf( esc_html__( 'Groups do not support being marked as required. %s', 'lipe' ), esc_html( $this->id ) ) . '.' );
+	}
+
+
+	/**
 	 * Retrieve this field's arguments to be registered
 	 * with CMB2.
 	 *
