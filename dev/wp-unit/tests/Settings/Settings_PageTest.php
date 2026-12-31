@@ -28,6 +28,7 @@ class Settings_PageTest extends \WP_UnitTestCase {
 			'role' => 'administrator',
 		] ) );
 		remove_all_actions( 'admin_menu' );
+		unset( $GLOBALS['wp_settings_sections'], $GLOBALS['wp_settings_fields'] );
 	}
 
 
@@ -267,17 +268,17 @@ class Settings_PageTest extends \WP_UnitTestCase {
 
 	public function test_render(): void {
 		$standard = Settings_Page::factory( new Settings_Page_Mock( false ) );
+		$standard->init();
+		do_action( 'admin_menu' );
 
-		$html = get_echo( [ $standard, 'render' ] );
+		$html = tests_get_echo( [ $standard, 'render' ] );
 		$this->assertStringContainsString( '<h1>Mock Settings Page</h1>', $html );
 		$this->assertStringContainsString( '<form method="post" action="' . admin_url( 'options.php' ) . '">', $html );
 		$this->assertStringContainsString( '<input type="hidden" name="action" value="update" />', $html );
 		$this->assertStringContainsString( "<input type='hidden' name='option_page' value='" . self::NAME . "' />", $html );
 		$this->assertStringContainsString( '<input type="submit" name="submit" id="submit" class="button button-primary" value="Save Changes"  />', $html );
 
-		$standard->init();
-		do_action( 'admin_menu' );
-		$full = get_echo( fn() => do_action( 'admin_page_' . self::NAME ) );
+		$full = tests_get_echo( fn() => do_action( 'admin_page_' . self::NAME ) );
 		// WP 7.1+ appends auto-incrementing counters to section IDs; normalize
 		// them before comparing so the assertion is stable across WP versions.
 		$normalize = static fn( string $markup ): string => preg_replace( '/wp-settings-section-[\w\/%]+-\d+/', 'wp-settings-section-ID', $markup );

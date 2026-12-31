@@ -8,6 +8,7 @@
 	cacheDirectory=".phpunit.cache"
 	colors="true"
 	displayDetailsOnAllIssues="true"
+	executionOrder="random"
 	failOnDeprecation="true"
 	failOnEmptyTestSuite="true"
 	failOnNotice="true"

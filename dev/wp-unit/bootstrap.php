@@ -33,6 +33,9 @@ if ( \is_readable( \dirname( __DIR__, 4 ) . '/autoload.php' ) ) {
 	require_once \dirname( __DIR__, 4 ) . '/autoload.php';
 }
 
+// WordPress startup initializes services. Match the state each test leaves for the next.
+tests_reset_container();
+
 // Make all Mock classes available.
 foreach ( glob( __DIR__ . '/mocks/*.php' ) as $file ) {
 	require $file;

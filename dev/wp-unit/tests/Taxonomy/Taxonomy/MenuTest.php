@@ -131,6 +131,7 @@ class MenuTest extends \WP_UnitTestCase {
 		$object = $tax->show_in_menu();
 		$object->parent_menu();
 		$this->assertFalse( $tax->register_args->show_in_menu );
+		do_action( 'wp_loaded' );
 		do_action( 'admin_menu' );
 
 		$this->assertEmpty( $submenu );
@@ -162,6 +163,7 @@ class MenuTest extends \WP_UnitTestCase {
 		$object = $tax->show_in_menu();
 		$object->parent_menu( position: 5 );
 
+		do_action( 'wp_loaded' );
 		do_action( 'admin_menu' );
 
 		$this->assertSame( [

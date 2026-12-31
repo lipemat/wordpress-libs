@@ -8,6 +8,8 @@ To use other values, create `dev/wp-unit/local-config.php` (git-ignored), which 
 
 The suite stops at the first defect, notice, or deprecation, so rerun after each fix until it completes. A skipped test or class fails the run.
 
+Tests run in random order. Reproduce a failure with the `Random Seed` from its output: `--random-order-seed=<seed>`. Each test must create everything it needs and pass when run alone.
+
 `bootstrap.php` loads CMB2 from the sibling `lipemat/cmb2` package. Never reference its `CMB2_Bootstrap_*` class, which is renamed every version.
 
 Run the suite once at a time: simultaneous runs share the `wplibs_` tables and fail at random.
